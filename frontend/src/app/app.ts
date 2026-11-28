@@ -1,6 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule, type NgModel } from '@angular/forms';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiInput, TuiNotification, TuiRoot, TuiTextfield } from '@taiga-ui/core';
+import {
+  TuiButton,
+  TuiCheckbox,
+  TuiDataList,
+  TuiInput,
+  TuiNotification,
+  TuiRoot,
+  TuiTextfield,
+} from '@taiga-ui/core';
 import { TuiChevron, TuiInputColor, TuiInputNumber, TuiSelect, TuiSwitch } from '@taiga-ui/kit';
 import { EngineBridge, type ChatBind, type EngineState, type NativeSettings } from './engine';
 
@@ -81,7 +89,8 @@ export class App {
 
   constructor() {
     if (this.engine.available) void this.refresh();
-    void this.engine.checkUpdate()
+    void this.engine
+      .checkUpdate()
       .then((version) => this.updateVersion.set(version))
       .catch((error: unknown) => console.warn('Проверка обновлений', error));
   }
@@ -223,7 +232,7 @@ export class App {
 
   protected readonly capturingChatKey = signal(false);
   protected readonly draftKey = signal<number | null>(null);
-  protected readonly draftMessage = signal('Я курьер, не бейте');
+  protected readonly draftMessage = signal('Я курьер, не стреляйте');
   protected readonly editingKey = signal<number | null>(null);
 
   protected chatKeyName(key: number | null): string {
@@ -234,18 +243,42 @@ export class App {
     if (vk >= 112 && vk <= 135) return `F${vk - 111}`;
     if (vk >= 96 && vk <= 105) return `Num ${vk - 96}`;
     if ((vk >= 48 && vk <= 57) || (vk >= 65 && vk <= 90)) return String.fromCharCode(vk);
-    return Object.keys(this.chatVirtualKeys).find((code) => this.chatVirtualKeys[code] === vk)
-      ?? 'Назначить клавишу';
+    return (
+      Object.keys(this.chatVirtualKeys).find((code) => this.chatVirtualKeys[code] === vk) ??
+      'Назначить клавишу'
+    );
   }
 
   private readonly chatVirtualKeys: Record<string, number> = {
-    Backspace: 8, Tab: 9, Space: 32, PageUp: 33, PageDown: 34, End: 35,
-    Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40,
-    Insert: 45, Delete: 46, NumpadMultiply: 106, NumpadAdd: 107,
-    NumpadSubtract: 109, NumpadDecimal: 110, NumpadDivide: 111,
-    Semicolon: 186, Equal: 187, Comma: 188, Minus: 189, Period: 190,
-    Slash: 191, Backquote: 192, BracketLeft: 219, Backslash: 220,
-    BracketRight: 221, Quote: 222,
+    Backspace: 8,
+    Tab: 9,
+    Space: 32,
+    PageUp: 33,
+    PageDown: 34,
+    End: 35,
+    Home: 36,
+    ArrowLeft: 37,
+    ArrowUp: 38,
+    ArrowRight: 39,
+    ArrowDown: 40,
+    Insert: 45,
+    Delete: 46,
+    NumpadMultiply: 106,
+    NumpadAdd: 107,
+    NumpadSubtract: 109,
+    NumpadDecimal: 110,
+    NumpadDivide: 111,
+    Semicolon: 186,
+    Equal: 187,
+    Comma: 188,
+    Minus: 189,
+    Period: 190,
+    Slash: 191,
+    Backquote: 192,
+    BracketLeft: 219,
+    Backslash: 220,
+    BracketRight: 221,
+    Quote: 222,
   };
 
   protected captureChatKey(event: KeyboardEvent): void {
@@ -286,7 +319,7 @@ export class App {
   protected resetBind(): void {
     this.editingKey.set(null);
     this.draftKey.set(null);
-    this.draftMessage.set('Я курьер, не бейте');
+    this.draftMessage.set('Я курьер, не стреляйте');
   }
 
   protected async saveBind(): Promise<void> {
@@ -294,19 +327,31 @@ export class App {
     const message = this.draftMessage().trim();
     if (!key || !message) return;
     const binds = this.state()?.settings.chat_binds ?? [];
-    if (await this.setBinds([...binds.filter((bind) => bind.key !== this.editingKey()), { key, message }])) {
+    if (
+      await this.setBinds([
+        ...binds.filter((bind) => bind.key !== this.editingKey()),
+        { key, message },
+      ])
+    ) {
       this.resetBind();
     }
   }
 
   protected async removeBind(key: number): Promise<void> {
-    if (await this.setBinds((this.state()?.settings.chat_binds ?? []).filter((bind) => bind.key !== key))
-        && this.editingKey() === key) this.resetBind();
+    if (
+      (await this.setBinds(
+        (this.state()?.settings.chat_binds ?? []).filter((bind) => bind.key !== key),
+      )) &&
+      this.editingKey() === key
+    )
+      this.resetBind();
   }
 
   private async setBinds(binds: ChatBind[]): Promise<boolean> {
     try {
-      this.state.set(await this.engine.request({ action: 'settings', patch: { chat_binds: binds } }));
+      this.state.set(
+        await this.engine.request({ action: 'settings', patch: { chat_binds: binds } }),
+      );
       this.error.set('');
       return true;
     } catch (error) {

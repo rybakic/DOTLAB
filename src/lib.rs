@@ -86,7 +86,7 @@ fn parse_settings(data: &str) -> serde_json::Result<Settings> {
         if !object.contains_key("chat_binds") {
             if let Some(key) = object.get("chat_key").and_then(serde_json::Value::as_u64) {
                 object.insert("chat_binds".into(), serde_json::json!([
-                    { "key": key, "message": "Я курьер, не бейте" }
+                    { "key": key, "message": "Я курьер, не стреляйте" }
                 ]));
             }
         }
