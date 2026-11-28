@@ -5,9 +5,9 @@ Unicode true
   !error "Pass /DREPOSITORY=owner/repository"
 !endif
 
-Name "RQTool"
+Name "DOTLAB"
 !ifndef SETUP_OUTPUT
-  !define SETUP_OUTPUT "RQTool-Online-Setup.exe"
+  !define SETUP_OUTPUT "DOTLAB-Online-Setup.exe"
 !endif
 OutFile "${SETUP_OUTPUT}"
 RequestExecutionLevel user
@@ -16,7 +16,7 @@ ShowInstDetails show
 Page instfiles
 
 Section
-  DetailPrint "Downloading the latest version of RQTool..."
+  DetailPrint "Downloading the latest version of DOTLAB..."
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File "install-latest.ps1"

@@ -2,12 +2,12 @@
   <img src="frontend/public/rybaq-logo.png" alt="" width="112" height="112">
 </p>
 
-<h1 align="center">RQTool</h1>
+<h1 align="center">DOTLAB</h1>
 
 <p align="center">Настраиваемый прицел и быстрые сообщения в игровом чате для Windows.</p>
 
 <p align="center">
-  <a href="https://github.com/rybakic/RQTool/releases/latest/download/RQTool-Online-Setup.exe"><strong>Скачать для Windows x64</strong></a>
+  <a href="https://github.com/rybakic/RQTool/releases/latest/download/DOTLAB-Online-Setup.exe"><strong>Скачать для Windows x64</strong></a>
   ·
   <a href="https://github.com/rybakic/RQTool/releases">Все версии</a>
 </p>
@@ -20,9 +20,9 @@
 
 ## Установка и обновления
 
-Запустите `RQTool-Online-Setup.exe`. Онлайн-установщик получает актуальный стабильный релиз с GitHub даже при запуске ранее скачанной копии. Для установки нужен интернет.
+Запустите `DOTLAB-Online-Setup.exe`. Онлайн-установщик получает актуальный стабильный релиз с GitHub даже при запуске ранее скачанной копии. Для установки нужен интернет.
 
-При запуске RQTool проверяет обновления. Если доступна новая версия, приложение предложит скачать и установить её. Подпись пакета проверяется перед установкой.
+При запуске DOTLAB проверяет обновления. Если доступна новая версия, приложение предложит скачать и установить её. Подпись пакета проверяется перед установкой.
 
 ## Сборка из исходников
 

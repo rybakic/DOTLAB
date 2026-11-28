@@ -1,5 +1,5 @@
 [package]
-name = "rqtool"
+name = "dotlab"
 version = "0.1.0"
 edition = "2021"
 
@@ -7,7 +7,7 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-rqtool-engine = { path = "../.." }
+dotlab-engine = { path = "../.." }
 serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-updater = "2"

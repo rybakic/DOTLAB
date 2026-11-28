@@ -135,7 +135,7 @@ async fn engine_request(
 
 fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--web-ui-engine")) {
-        if let Err(error) = rqtool_engine::run_engine() {
+        if let Err(error) = dotlab_engine::run_engine() {
             eprintln!("RYBAQ engine failed: {error}");
             std::process::exit(1);
         }
@@ -149,7 +149,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![engine_request, check_update, install_update])
         .build(tauri::generate_context!())
-        .expect("failed to build RQTool")
+        .expect("failed to build DOTLAB")
         .run(|app, event| {
             if matches!(
                 event,

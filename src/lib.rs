@@ -359,7 +359,7 @@ pub fn run_engine() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "RQTool",
+        "DOTLAB",
         options,
         Box::new(|cc| {
             web_engine::Engine::mask_window(cc);

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RQTool",
+  "productName": "DOTLAB",
   "version": "0.2.6",
   "identifier": "com.rybaq.tools",
   "build": {
@@ -13,7 +13,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "RQTool",
+        "title": "DOTLAB",
         "width": 970,
         "height": 620,
         "minWidth": 780,

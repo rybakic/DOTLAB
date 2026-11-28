@@ -33,7 +33,7 @@ try {
 } catch {
     if (-not $Silent) {
         Add-Type -AssemblyName System.Windows.Forms
-        [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, 'RQTool')
+        [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, 'DOTLAB')
     }
     exit 1
 } finally {

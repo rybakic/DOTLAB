@@ -78,19 +78,19 @@ jobs:
           $packages = "$tag-packages"
           $packageTag = gh release view $packages --json tagName --jq .tagName 2>$null
           if ($LASTEXITCODE) {
-            gh release create $packages --target $env:GITHUB_SHA --prerelease --latest=false --title "RQTool $tag — update package" --notes "Package used by the online installer and app updater."
+            gh release create $packages --target $env:GITHUB_SHA --prerelease --latest=false --title "DOTLAB $tag — update package" --notes "Package used by the online installer and app updater."
             if ($LASTEXITCODE) { throw 'Could not create update package release' }
           }
           gh release upload $packages release/rqtool-windows-x64.exe --clobber
           if ($LASTEXITCODE) { throw 'Could not upload update package' }
           $draft = gh release view $tag --json isDraft --jq .isDraft 2>$null
           if ($LASTEXITCODE) {
-            gh release create $tag --verify-tag --draft --generate-notes --notes "Для установки скачайте **RQTool-Online-Setup.exe**. Файлы JSON используются установщиком и приложением автоматически."
+            gh release create $tag --verify-tag --draft --generate-notes --notes "Для установки скачайте **DOTLAB-Online-Setup.exe**. Файлы JSON используются установщиком и приложением автоматически."
             if ($LASTEXITCODE) { throw 'Could not create release draft' }
           } elseif ($draft -ne 'true') {
             throw "Release $tag is already published"
           }
-          gh release upload $tag release/RQTool-Online-Setup.exe release/latest.json release/rqtool-install.json --clobber
+          gh release upload $tag release/DOTLAB-Online-Setup.exe release/latest.json release/rqtool-install.json --clobber
           if ($LASTEXITCODE) { throw 'Could not upload release assets' }
           gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw 'Could not publish release' }
