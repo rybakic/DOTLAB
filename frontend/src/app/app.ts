@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiRoot, TuiSlider, TuiTextfield } from '@taiga-ui/core';
-import { TuiChevron, TuiInputColor, TuiSelect, TuiSwitch } from '@taiga-ui/kit';
+import { FormsModule, type NgModel } from '@angular/forms';
+import { TuiButton, TuiCheckbox, TuiDataList, TuiInput, TuiRoot, TuiTextfield } from '@taiga-ui/core';
+import { TuiChevron, TuiInputColor, TuiInputNumber, TuiSelect, TuiSwitch } from '@taiga-ui/kit';
 import { EngineBridge, type ChatBind, type EngineState, type NativeSettings } from './engine';
 
 type Tab = 'appearance' | 'window' | 'binds';
@@ -21,7 +21,14 @@ type Settings = {
   enabled: boolean;
 };
 
-type SliderKey = 'width' | 'gap' | 'size' | 'outlineWidth' | 'dotDiameter' | 'rotation';
+type NumberSetting = 'width' | 'gap' | 'size' | 'outlineWidth' | 'dotDiameter' | 'rotation';
+
+type NumberField = {
+  key: NumberSetting;
+  label: string;
+  min: number;
+  max: number;
+};
 
 const defaults: Settings = {
   kind: 'cross',
@@ -47,7 +54,8 @@ const defaults: Settings = {
     TuiCheckbox,
     TuiDataList,
     TuiRoot,
-    TuiSlider,
+    TuiInput,
+    TuiInputNumber,
     TuiChevron,
     TuiInputColor,
     TuiSelect,
@@ -94,21 +102,24 @@ export class App {
     window: 'Окно и управление',
     binds: 'Бинды',
   };
-  protected readonly sliders: ReadonlyArray<{
-    key: SliderKey;
-    label: string;
-    min: number;
-    max: number;
-    step: number;
-    unit?: string;
-  }> = [
-    { key: 'width', label: 'Толщина', min: 1, max: 10, step: 0.1 },
-    { key: 'size', label: 'Размер', min: 1, max: 40, step: 0.1 },
-    { key: 'gap', label: 'Зазор', min: 0, max: 30, step: 0.1 },
-    { key: 'rotation', label: 'Поворот', min: -180, max: 180, step: 1, unit: '°' },
-    { key: 'dotDiameter', label: 'Диаметр точки', min: 1, max: 10, step: 0.1 },
-    { key: 'outlineWidth', label: 'Толщина обводки', min: 1, max: 8, step: 0.1 },
+  protected readonly numberFields: readonly NumberField[] = [
+    { key: 'width', label: 'Толщина', min: 1, max: 10 },
+    { key: 'size', label: 'Размер', min: 1, max: 40 },
+    { key: 'gap', label: 'Зазор', min: 0, max: 30 },
+    { key: 'rotation', label: 'Поворот, °', min: -180, max: 180 },
+    { key: 'dotDiameter', label: 'Диаметр точки', min: 1, max: 10 },
+    { key: 'outlineWidth', label: 'Толщина обводки', min: 1, max: 8 },
   ];
+
+  protected saveNumber(field: NumberField, value: number | null, model: NgModel): void {
+    const previous = this.settings()[field.key];
+    const next =
+      value === null || !Number.isFinite(value)
+        ? previous
+        : Math.min(field.max, Math.max(field.min, value));
+    if (next !== value) model.control.setValue(next, { emitViewToModelChange: false });
+    if (next !== previous) this.set(field.key, next);
+  }
 
   protected readonly arms = computed(() => {
     const { gap, size, tShape } = this.settings();
@@ -307,7 +318,7 @@ export class App {
     }
   }
 
-  protected visible(key: SliderKey): boolean {
+  protected visible(key: NumberSetting): boolean {
     const settings = this.settings();
     switch (key) {
       case 'outlineWidth':

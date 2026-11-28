@@ -177,22 +177,23 @@
             </section>
             <section>
               <h2>Размеры</h2>
-              @for (control of sliders; track control.key) {
+              @for (control of numberFields; track control.key) {
                 @if (visible(control.key)) {
-                  <label class="range">
-                    <span>{{ control.label }}</span><output
-                      >{{ settings()[control.key] }}{{ control.unit }}</output
-                    >
+                  <tui-textfield class="dimension-field" tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+                    <label tuiLabel [for]="control.key">{{ control.label }}</label>
                     <input
-                      type="range"
-                      tuiSlider
+                      #numberInput
+                      #numberModel="ngModel"
+                      [id]="control.key"
+                      tuiInputNumber
                       [min]="control.min"
                       [max]="control.max"
-                      [step]="control.step"
                       [ngModel]="settings()[control.key]"
-                      (ngModelChange)="set(control.key, $event)"
+                      [ngModelOptions]="{ updateOn: 'blur' }"
+                      (ngModelChange)="saveNumber(control, $event, numberModel)"
+                      (keydown.enter)="numberInput.blur()"
                     />
-                  </label>
+                  </tui-textfield>
                 }
               }
               <label class="check">
@@ -243,10 +244,10 @@
           @if (engine.available) {
             <p class="muted">Бинды отправляют сообщение через Enter в активном выбранном окне игры.</p>
             <div class="bind-editor">
-              <label for="bind-message">Сообщение</label>
-              <tui-textfield>
-                <input id="bind-message" tuiTextfield maxlength="200"
-                  [ngModel]="draftMessage()" (ngModelChange)="draftMessage.set($event)" />
+              <tui-textfield tuiTextfieldSize="m">
+                <label tuiLabel for="bind-message">Сообщение</label>
+                <input id="bind-message" tuiInput maxlength="200" placeholder="Текст для игрового чата"
+                  [ngModel]="draftMessage()" (ngModelChange)="draftMessage.set($event ?? '')" />
               </tui-textfield>
               <div class="choices">
                 <button tuiButton size="s" appearance="secondary" type="button"
