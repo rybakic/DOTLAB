@@ -55,7 +55,7 @@ $makensis = Get-ChildItem -LiteralPath "$env:LOCALAPPDATA/tauri" -Directory |
 if (-not $makensis) { throw 'Tauri NSIS compiler was not found.' }
 Push-Location $PSScriptRoot
 try {
-    & $makensis "/DREPOSITORY=$env:DOTLAB_RELEASE_REPOSITORY" bootstrap.nsi
+    & $makensis /INPUTCHARSET UTF8 "/DREPOSITORY=$env:DOTLAB_RELEASE_REPOSITORY" bootstrap.nsi
     if ($LASTEXITCODE) { throw 'Online installer build failed.' }
 } finally {
     Pop-Location

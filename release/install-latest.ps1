@@ -27,8 +27,9 @@ try {
     if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) {
         throw 'Installer checksum mismatch.'
     }
-    $mode = if ($Silent) { '/S' } else { '/P' }
-    $process = Start-Process -FilePath $installer -ArgumentList $mode -Wait -PassThru
+    $launch = @{ FilePath = $installer; Wait = $true; PassThru = $true }
+    if ($Silent) { $launch.ArgumentList = '/S' }
+    $process = Start-Process @launch
     if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)." }
 } catch {
     if (-not $Silent) {
