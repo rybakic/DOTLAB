@@ -10,23 +10,16 @@ $installer = Join-Path ([IO.Path]::GetTempPath()) ("rybaq-" + [Guid]::NewGuid() 
 
 try {
     if ($Repository -notmatch '^[\w.-]+/[\w.-]+$') { throw 'Invalid repository address.' }
-    $api = "https://api.github.com/repos/$Repository/releases/latest"
-    $release = Invoke-RestMethod -Uri $api -TimeoutSec 30 -Headers @{
-        Accept = 'application/vnd.github+json'
-        'User-Agent' = 'RQTool-Installer'
-    }
-    $assets = @($release.assets | Where-Object { $_.name -eq 'rqtool-windows-x64.exe' })
-    if ($assets.Count -ne 1) { throw 'The latest release has no Windows x64 installer.' }
-    $asset = $assets[0]
-    if ($asset.digest -notmatch '^sha256:([0-9a-f]{64})$') {
-        throw 'GitHub did not provide an installer checksum.'
-    }
-    $expected = $Matches[1]
+    $manifest = "https://github.com/$Repository/releases/latest/download/latest.json"
+    $release = Invoke-RestMethod -Uri $manifest -TimeoutSec 30
+    $asset = $release.platforms.'windows-x86_64'
+    $expected = $asset.sha256
+    if ($expected -notmatch '^[0-9a-f]{64}$') { throw 'The release has no installer checksum.' }
     $repoPattern = [regex]::Escape($Repository)
-    if ($asset.browser_download_url -notmatch "^https://github\.com/$repoPattern/releases/download/[^/]+/rqtool-windows-x64\.exe$") {
+    if ($asset.url -notmatch "^https://github\.com/$repoPattern/releases/download/[^/]+/rqtool-windows-x64\.exe$") {
         throw 'Invalid installer URL.'
     }
-    Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $installer -TimeoutSec 300
+    Invoke-WebRequest -UseBasicParsing -Uri $asset.url -OutFile $installer -TimeoutSec 300
     if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) {
         throw 'Installer checksum mismatch.'
     }
