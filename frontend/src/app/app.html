@@ -57,13 +57,14 @@
         }
       </header>
       @if (updateVersion(); as version) {
-        <div class="update-offer" role="status">
-          <span>Доступна версия {{ version }}</span>
+        <div tuiNotification size="l" class="update-offer">
+          <span class="update-message" role="status">Доступна версия {{ version }}</span>
           <button tuiButton size="s" type="button" [disabled]="updating()" (click)="installUpdate(version)">
             {{ updating() ? 'Загрузка…' : 'Обновить' }}
           </button>
-          <button tuiButton size="s" type="button" appearance="flat" [disabled]="updating()" (click)="updateVersion.set(null)">
-            Позже
+          <button tuiIconButton iconStart="@tui.x" size="s" type="button" appearance="flat"
+            [disabled]="updating()" (click)="updateVersion.set(null)">
+            Закрыть уведомление
           </button>
         </div>
       }
@@ -188,9 +189,10 @@
                       tuiInputNumber
                       [min]="control.min"
                       [max]="control.max"
+                      [step]="control.step"
                       [ngModel]="settings()[control.key]"
-                      [ngModelOptions]="{ updateOn: 'blur' }"
-                      (ngModelChange)="saveNumber(control, $event, numberModel)"
+                      (ngModelChange)="changeNumber(control, $event)"
+                      (blur)="finishNumber(control, numberModel)"
                       (keydown.enter)="numberInput.blur()"
                     />
                   </tui-textfield>

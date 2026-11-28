@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule, type NgModel } from '@angular/forms';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiInput, TuiRoot, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiDataList, TuiInput, TuiNotification, TuiRoot, TuiTextfield } from '@taiga-ui/core';
 import { TuiChevron, TuiInputColor, TuiInputNumber, TuiSelect, TuiSwitch } from '@taiga-ui/kit';
 import { EngineBridge, type ChatBind, type EngineState, type NativeSettings } from './engine';
 
@@ -28,6 +28,7 @@ type NumberField = {
   label: string;
   min: number;
   max: number;
+  step: number;
 };
 
 const defaults: Settings = {
@@ -56,6 +57,7 @@ const defaults: Settings = {
     TuiRoot,
     TuiInput,
     TuiInputNumber,
+    TuiNotification,
     TuiChevron,
     TuiInputColor,
     TuiSelect,
@@ -103,15 +105,21 @@ export class App {
     binds: 'Бинды',
   };
   protected readonly numberFields: readonly NumberField[] = [
-    { key: 'width', label: 'Толщина', min: 1, max: 10 },
-    { key: 'size', label: 'Размер', min: 1, max: 40 },
-    { key: 'gap', label: 'Зазор', min: 0, max: 30 },
-    { key: 'rotation', label: 'Поворот, °', min: -180, max: 180 },
-    { key: 'dotDiameter', label: 'Диаметр точки', min: 1, max: 10 },
-    { key: 'outlineWidth', label: 'Толщина обводки', min: 1, max: 8 },
+    { key: 'width', label: 'Толщина', min: 1, max: 10, step: 0.1 },
+    { key: 'size', label: 'Размер', min: 1, max: 40, step: 0.1 },
+    { key: 'gap', label: 'Зазор', min: 0, max: 30, step: 0.1 },
+    { key: 'rotation', label: 'Поворот, °', min: -180, max: 180, step: 1 },
+    { key: 'dotDiameter', label: 'Диаметр точки', min: 1, max: 10, step: 0.1 },
+    { key: 'outlineWidth', label: 'Толщина обводки', min: 1, max: 8, step: 0.1 },
   ];
 
-  protected saveNumber(field: NumberField, value: number | null, model: NgModel): void {
+  protected changeNumber(field: NumberField, value: number | null): void {
+    if (value === null || !Number.isFinite(value) || value < field.min || value > field.max) return;
+    if (value !== this.settings()[field.key]) this.set(field.key, value);
+  }
+
+  protected finishNumber(field: NumberField, model: NgModel): void {
+    const value: number | null = model.value;
     const previous = this.settings()[field.key];
     const next =
       value === null || !Number.isFinite(value)
