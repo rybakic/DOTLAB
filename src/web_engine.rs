@@ -136,7 +136,7 @@ fn apply(app: &mut App, command: Command) -> Result<Value, String> {
             settings.size = settings.size.clamp(1.0, 40.0);
             settings.gap = settings.gap.clamp(0.0, 30.0);
             settings.line_width = settings.line_width.clamp(1.0, 10.0);
-            settings.outline_width = settings.outline_width.clamp(1.0, 8.0);
+            settings.outline_width = settings.outline_width.clamp(0.0, 8.0);
             settings.center_dot_size = settings.center_dot_size.clamp(1.0, 10.0);
             settings.rotation_degrees = settings.rotation_degrees.clamp(-180.0, 180.0);
             let mut keys = std::collections::HashSet::new();

@@ -119,7 +119,7 @@ export class App {
     { key: 'gap', label: 'Зазор', min: 0, max: 30, step: 0.1 },
     { key: 'rotation', label: 'Поворот, °', min: -180, max: 180, step: 1 },
     { key: 'dotDiameter', label: 'Диаметр точки', min: 1, max: 10, step: 0.1 },
-    { key: 'outlineWidth', label: 'Толщина обводки', min: 1, max: 8, step: 0.1 },
+    { key: 'outlineWidth', label: 'Толщина обводки', min: 0, max: 8, step: 0.1 },
   ];
 
   protected changeNumber(field: NumberField, value: number | null): void {
@@ -149,7 +149,7 @@ export class App {
   protected readonly layers = computed(() => {
     const settings = this.settings();
     const face = { id: 'face', color: settings.color, border: 0 };
-    return settings.outline
+    return settings.outline && settings.outlineWidth > 0
       ? [{ id: 'outline', color: '#000000', border: settings.outlineWidth }, face]
       : [face];
   });

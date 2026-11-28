@@ -62,10 +62,6 @@
           <button tuiButton size="s" type="button" [disabled]="updating()" (click)="installUpdate(version)">
             {{ updating() ? 'Загрузка…' : 'Обновить' }}
           </button>
-          <button tuiIconButton iconStart="@tui.x" size="s" type="button" appearance="flat"
-            [disabled]="updating()" (click)="updateVersion.set(null)">
-            Закрыть уведомление
-          </button>
         </div>
       }
       @if (error()) {

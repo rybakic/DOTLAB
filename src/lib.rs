@@ -426,6 +426,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn zero_width_outline_matches_disabled_outline() {
+        let mut settings = Settings {
+            outline: true,
+            outline_width: 0.0,
+            ..Settings::default()
+        };
+        let with_zero_width = overlay::rasterize(&settings, 1.5);
+        settings.outline = false;
+        assert_eq!(with_zero_width, overlay::rasterize(&settings, 1.5));
+    }
+
+    #[test]
     fn t_shape_omits_the_upper_arm_and_rotates_with_the_cross() {
         let mut settings = Settings {
             t_shape: true,

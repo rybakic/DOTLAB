@@ -42,7 +42,7 @@ pub(crate) fn rasterize(settings: &Settings, scale: f32) -> (i32, Vec<u8>) {
     let end = gap + settings.size.clamp(1.0, 40.0);
     let width = settings.line_width.clamp(1.0, 10.0);
     let outline = if settings.outline {
-        settings.outline_width.clamp(1.0, 8.0)
+        settings.outline_width.clamp(0.0, 8.0)
     } else {
         0.0
     };
@@ -77,7 +77,7 @@ pub(crate) fn rasterize(settings: &Settings, scale: f32) -> (i32, Vec<u8>) {
             };
             let coverage = |r: f32| ((r - distance) * scale + 0.5).clamp(0.0, 1.0);
             let foreground = coverage(0.0) * f32::from(alpha) / 255.0;
-            let border = if settings.outline {
+            let border = if outline > 0.0 {
                 coverage(outline)
             } else {
                 0.0
