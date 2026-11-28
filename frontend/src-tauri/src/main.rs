@@ -12,10 +12,10 @@ use tauri::Manager;
 use tauri_plugin_updater::UpdaterExt;
 
 async fn find_update(app: &tauri::AppHandle) -> Result<Option<tauri_plugin_updater::Update>, String> {
-    let Some(repository) = option_env!("RYBAQ_RELEASE_REPOSITORY") else {
+    let Some(repository) = option_env!("DOTLAB_RELEASE_REPOSITORY") else {
         return Ok(None);
     };
-    let Some(public_key) = option_env!("RYBAQ_UPDATER_PUBLIC_KEY") else {
+    let Some(public_key) = option_env!("DOTLAB_UPDATER_PUBLIC_KEY") else {
         return Ok(None);
     };
     let endpoint = tauri::Url::parse(&format!(
@@ -136,7 +136,7 @@ async fn engine_request(
 fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--web-ui-engine")) {
         if let Err(error) = dotlab_engine::run_engine() {
-            eprintln!("RYBAQ engine failed: {error}");
+            eprintln!("DOTLAB engine failed: {error}");
             std::process::exit(1);
         }
         return;

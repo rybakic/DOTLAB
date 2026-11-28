@@ -1,10 +1,10 @@
 # Публикация Windows x64
 
 1. Создайте публичный репозиторий GitHub и загрузите проект.
-2. Выполните `npx.cmd @tauri-apps/cli@2 signer generate -w "$env:USERPROFILE/.rybaq-updater.key"`. Сохраните закрытый ключ и пароль вне репозитория. Для следующих релизов используйте тот же ключ.
-3. В настройках GitHub Actions добавьте переменную `RYBAQ_UPDATER_PUBLIC_KEY` с содержимым публичного ключа и секреты `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+2. Выполните `npx.cmd @tauri-apps/cli@2 signer generate -w "$env:USERPROFILE/.dotlab-updater.key"`. Сохраните закрытый ключ и пароль вне репозитория. Для следующих релизов используйте тот же ключ.
+3. В настройках GitHub Actions добавьте переменную `DOTLAB_UPDATER_PUBLIC_KEY` с содержимым публичного ключа и секреты `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 4. Повысьте версию в `frontend/src-tauri/tauri.conf.json`, закоммитьте изменения и отправьте их в `main` из IDE. Workflow сам создаст тег и опубликует релиз. Коммиты с уже выпущенной версией пропускают релизную сборку.
 
-Ссылка для пользователей имеет вид `https://github.com/OWNER/REPO/releases/latest/download/DOTLAB-Download-Setup.exe`. Этот онлайн-установщик при каждом запуске получает пакет `rqtool-windows-x64.exe` из последнего стабильного релиза и сверяет SHA-256 из файла `rqtool-install.json`. Онлайн-установщик, пакет и манифесты публикуются вместе в одном релизе.
+Ссылка для пользователей имеет вид `https://github.com/OWNER/REPO/releases/latest/download/DOTLAB-Download-Setup.exe`. Этот онлайн-установщик при каждом запуске получает пакет `dotlab-update-windows-x64.exe` из последнего стабильного релиза и сверяет SHA-256 из файла `latest.json`. Онлайн-установщик, пакет и манифесты публикуются вместе в одном релизе.
 
 Установленное приложение проверяет `latest.json` при запуске. После согласия пользователя Tauri загружает обновление и проверяет его подпись. Ручная локальная сборка без переменных репозитория и публичного ключа работает без автообновлений.

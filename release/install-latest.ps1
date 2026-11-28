@@ -6,11 +6,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$installer = Join-Path ([IO.Path]::GetTempPath()) ("rybaq-" + [Guid]::NewGuid() + ".exe")
+$installer = Join-Path ([IO.Path]::GetTempPath()) ("dotlab-" + [Guid]::NewGuid() + ".exe")
 
 try {
     if ($Repository -notmatch '^[\w.-]+/[\w.-]+$') { throw 'Invalid repository address.' }
-    $manifest = "https://github.com/$Repository/releases/latest/download/rqtool-install.json"
+    $manifest = "https://github.com/$Repository/releases/latest/download/latest.json"
     $response = Invoke-WebRequest -UseBasicParsing -Uri $manifest -TimeoutSec 30
     $json = if ($response.Content -is [byte[]]) {
         [Text.Encoding]::UTF8.GetString($response.Content)
@@ -20,10 +20,7 @@ try {
     $expected = $asset.sha256
     if ($expected -notmatch '^[0-9a-f]{64}$') { throw 'The release has no installer checksum.' }
     $repoPattern = [regex]::Escape($Repository)
-    if ($Repository -ieq 'rybakic/DOTLAB') {
-        $repoPattern = '(?:rybakic/DOTLAB|rybakic/RQTool)'
-    }
-    if ($asset.url -notmatch "^https://github\.com/$repoPattern/releases/download/[^/]+/rqtool-windows-x64\.exe$") {
+    if ($asset.url -notmatch "^https://github\.com/$repoPattern/releases/download/[^/]+/dotlab-update-windows-x64\.exe$") {
         throw 'Invalid installer URL.'
     }
     Invoke-WebRequest -UseBasicParsing -Uri $asset.url -OutFile $installer -TimeoutSec 300

@@ -18,8 +18,8 @@ jobs:
   release:
     runs-on: windows-latest
     env:
-      RYBAQ_RELEASE_REPOSITORY: ${{ github.repository }}
-      RYBAQ_UPDATER_PUBLIC_KEY: ${{ vars.RYBAQ_UPDATER_PUBLIC_KEY }}
+      DOTLAB_RELEASE_REPOSITORY: ${{ github.repository }}
+      DOTLAB_UPDATER_PUBLIC_KEY: ${{ vars.DOTLAB_UPDATER_PUBLIC_KEY }}
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       GH_TOKEN: ${{ github.token }}
@@ -77,12 +77,12 @@ jobs:
           }
           $draft = gh release view $tag --json isDraft --jq .isDraft 2>$null
           if ($LASTEXITCODE) {
-            gh release create $tag --verify-tag --draft --generate-notes --notes "### Скачать DOTLAB для Windows`n`n[**Скачать DOTLAB-Download-Setup.exe**](https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/DOTLAB-Download-Setup.exe)`n`nПакет rqtool-windows-x64.exe и файлы JSON используются установщиком и приложением автоматически."
+            gh release create $tag --verify-tag --draft --generate-notes --notes "### Скачать DOTLAB для Windows`n`n[**Скачать DOTLAB-Download-Setup.exe**](https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/DOTLAB-Download-Setup.exe)`n`nПакет dotlab-update-windows-x64.exe и файлы JSON используются установщиком и приложением автоматически."
             if ($LASTEXITCODE) { throw 'Could not create release draft' }
           } elseif ($draft -ne 'true') {
             throw "Release $tag is already published"
           }
-          gh release upload $tag release/DOTLAB-Download-Setup.exe release/rqtool-windows-x64.exe release/latest.json release/rqtool-install.json --clobber
+          gh release upload $tag release/DOTLAB-Download-Setup.exe release/dotlab-update-windows-x64.exe release/latest.json --clobber
           if ($LASTEXITCODE) { throw 'Could not upload release assets' }
           gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw 'Could not publish release' }
