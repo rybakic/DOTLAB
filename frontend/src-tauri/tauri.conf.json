@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "DOTLAB",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "identifier": "com.rybaq.tools",
   "build": {
     "beforeDevCommand": "npm run start -- --host 127.0.0.1",
@@ -25,6 +25,7 @@
     }
   },
   "bundle": {
+    "publisher": "RYBAQ",
     "active": true,
     "targets": ["nsis"],
     "windows": {
