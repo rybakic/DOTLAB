@@ -6,6 +6,7 @@
 /release/*.exe
 /release/*.sig
 /release/latest.json
+/release/rqtool-install.json
 /frontend/.agents/
 /frontend/.claude/
 /frontend/agent/

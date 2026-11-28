@@ -10,8 +10,12 @@ $installer = Join-Path ([IO.Path]::GetTempPath()) ("rybaq-" + [Guid]::NewGuid() 
 
 try {
     if ($Repository -notmatch '^[\w.-]+/[\w.-]+$') { throw 'Invalid repository address.' }
-    $manifest = "https://github.com/$Repository/releases/latest/download/latest.json"
-    $release = Invoke-RestMethod -Uri $manifest -TimeoutSec 30
+    $manifest = "https://github.com/$Repository/releases/latest/download/rqtool-install.json"
+    $response = Invoke-WebRequest -UseBasicParsing -Uri $manifest -TimeoutSec 30
+    $json = if ($response.Content -is [byte[]]) {
+        [Text.Encoding]::UTF8.GetString($response.Content)
+    } else { $response.Content }
+    $release = $json | ConvertFrom-Json
     $asset = $release.platforms.'windows-x86_64'
     $expected = $asset.sha256
     if ($expected -notmatch '^[0-9a-f]{64}$') { throw 'The release has no installer checksum.' }

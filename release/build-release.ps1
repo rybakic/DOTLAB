@@ -45,6 +45,7 @@ $metadata = @{
     }
 }
 $metadata | ConvertTo-Json -Depth 5 | Set-Content "$PSScriptRoot/latest.json" -Encoding utf8
+Copy-Item -LiteralPath "$PSScriptRoot/latest.json" -Destination "$PSScriptRoot/rqtool-install.json"
 
 $makensis = Get-ChildItem -LiteralPath "$env:LOCALAPPDATA/tauri" -Directory |
     Where-Object { $_.Name -like 'NSIS*' } |
