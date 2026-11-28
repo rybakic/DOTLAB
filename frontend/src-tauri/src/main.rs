@@ -8,7 +8,11 @@ use std::{
     thread,
     time::Duration,
 };
-use tauri::Manager;
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    Manager, WindowEvent,
+};
 use tauri_plugin_updater::UpdaterExt;
 
 async fn find_update(app: &tauri::AppHandle) -> Result<Option<tauri_plugin_updater::Update>, String> {
@@ -141,11 +145,53 @@ fn main() {
         }
         return;
     }
-    tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
+    let mut builder = tauri::Builder::default();
+    if option_env!("DOTLAB_RELEASE_REPOSITORY").is_some()
+        && option_env!("DOTLAB_UPDATER_PUBLIC_KEY").is_some()
+    {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    }
+    builder
         .setup(|app| {
             app.manage(Arc::new(Mutex::new(None::<Engine>)));
+            let quit = MenuItem::with_id(app, "quit", "Закрыть", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&quit])?;
+            let icon = app.default_window_icon().ok_or("DOTLAB icon is missing")?;
+            TrayIconBuilder::new()
+                .icon(icon.clone())
+                .tooltip("DOTLAB")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| {
+                    if event.id().as_ref() == "quit" {
+                        app.exit(0);
+                    }
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if matches!(
+                        event,
+                        TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        }
+                    ) {
+                        if let Some(window) = tray.app_handle().get_webview_window("main") {
+                            let _ = window.show();
+                            let _ = window.unminimize();
+                            let _ = window.set_focus();
+                        }
+                    }
+                })
+                .build(app)?;
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" && window.hide().is_ok() {
+                    api.prevent_close();
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![engine_request, check_update, install_update])
         .build(tauri::generate_context!())
