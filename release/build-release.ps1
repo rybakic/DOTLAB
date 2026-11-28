@@ -40,7 +40,7 @@ $metadata = @{
         'windows-x86_64' = @{
             signature = (Get-Content "$PSScriptRoot/$assetName.sig" -Raw).Trim()
             sha256 = (Get-FileHash -LiteralPath "$PSScriptRoot/$assetName" -Algorithm SHA256).Hash.ToLowerInvariant()
-            url = "https://github.com/$env:RYBAQ_RELEASE_REPOSITORY/releases/download/$Tag/$assetName"
+            url = "https://github.com/$env:RYBAQ_RELEASE_REPOSITORY/releases/download/$Tag-packages/$assetName"
         }
     }
 }

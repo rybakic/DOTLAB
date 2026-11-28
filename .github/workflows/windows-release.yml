@@ -30,9 +30,13 @@ jobs:
       - name: Publish release
         shell: pwsh
         run: |
-          gh release create $env:GITHUB_REF_NAME --verify-tag --draft --generate-notes
+          $tag = $env:GITHUB_REF_NAME
+          $packages = "$tag-packages"
+          gh release create $packages release/rqtool-windows-x64.exe --target $env:GITHUB_SHA --prerelease --latest=false --title "RQTool $tag — update package" --notes "Package used by the online installer and app updater."
+          if ($LASTEXITCODE) { throw 'Could not publish update package' }
+          gh release create $tag --verify-tag --draft --generate-notes --notes "Для установки скачайте **RQTool-Online-Setup.exe**. Файлы JSON используются установщиком и приложением автоматически."
           if ($LASTEXITCODE) { throw 'Could not create release draft' }
-          gh release upload $env:GITHUB_REF_NAME release/RQTool-Online-Setup.exe release/rqtool-windows-x64.exe release/rqtool-windows-x64.exe.sig release/latest.json release/rqtool-install.json
+          gh release upload $tag release/RQTool-Online-Setup.exe release/latest.json release/rqtool-install.json
           if ($LASTEXITCODE) { throw 'Could not upload release assets' }
-          gh release edit $env:GITHUB_REF_NAME --draft=false --latest
+          gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw 'Could not publish release' }
