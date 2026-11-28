@@ -7,7 +7,7 @@ Unicode true
 
 Name "DOTLAB"
 !ifndef SETUP_OUTPUT
-  !define SETUP_OUTPUT "DOTLAB-Online-Setup.exe"
+  !define SETUP_OUTPUT "DOTLAB-Download-Setup.exe"
 !endif
 OutFile "${SETUP_OUTPUT}"
 RequestExecutionLevel user

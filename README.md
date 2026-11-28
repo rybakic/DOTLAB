@@ -7,7 +7,7 @@
 <p align="center">Настраиваемый прицел и быстрые сообщения в игровом чате для Windows.</p>
 
 <p align="center">
-  <a href="https://github.com/rybakic/RQTool/releases/latest/download/DOTLAB-Online-Setup.exe"><strong>Скачать для Windows x64</strong></a>
+  <a href="https://github.com/rybakic/RQTool/releases/latest/download/DOTLAB-Download-Setup.exe"><strong>Скачать для Windows x64</strong></a>
   ·
   <a href="https://github.com/rybakic/RQTool/releases">Все версии</a>
 </p>
@@ -20,7 +20,7 @@
 
 ## Установка и обновления
 
-Запустите `DOTLAB-Online-Setup.exe`. Онлайн-установщик получает актуальный стабильный релиз с GitHub даже при запуске ранее скачанной копии. Для установки нужен интернет.
+Запустите `DOTLAB-Download-Setup.exe`. Онлайн-установщик получает актуальный стабильный релиз с GitHub даже при запуске ранее скачанной копии. Для установки нужен интернет.
 
 При запуске DOTLAB проверяет обновления. Если доступна новая версия, приложение предложит скачать и установить её. Подпись пакета проверяется перед установкой.
 
