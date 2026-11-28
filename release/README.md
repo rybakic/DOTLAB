@@ -3,7 +3,7 @@
 1. Создайте публичный репозиторий GitHub и загрузите проект.
 2. Выполните `npx.cmd @tauri-apps/cli@2 signer generate -w "$env:USERPROFILE/.rybaq-updater.key"`. Сохраните закрытый ключ и пароль вне репозитория. Для следующих релизов используйте тот же ключ.
 3. В настройках GitHub Actions добавьте переменную `RYBAQ_UPDATER_PUBLIC_KEY` с содержимым публичного ключа и секреты `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-4. Укажите версию в `frontend/src-tauri/tauri.conf.json`, создайте соответствующий тег, например `v0.2.0`, и отправьте его в GitHub. Workflow соберёт и опубликует релиз.
+4. Повысьте версию в `frontend/src-tauri/tauri.conf.json`, закоммитьте изменения и отправьте их в `main` из IDE. Workflow сам создаст тег и опубликует релиз. Коммиты с уже выпущенной версией пропускают релизную сборку.
 
 Ссылка для пользователей имеет вид `https://github.com/OWNER/REPO/releases/latest/download/RQTool-Online-Setup.exe`. Этот онлайн-установщик при каждом запуске получает пакет последнего стабильного релиза и сверяет SHA-256 из файла `rqtool-install.json`. Пакет хранится отдельно в служебном предварительном релизе с тегом `vX.Y.Z-packages`.
 

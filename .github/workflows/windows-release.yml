@@ -2,8 +2,14 @@ name: Windows release
 
 on:
   push:
+    branches:
+      - main
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -19,24 +25,72 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check release version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content frontend/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid stable version' }
+          $tag = "v$version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne $tag) {
+            throw 'The pushed tag must match the configured version'
+          }
+          $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          if ($LASTEXITCODE) { throw 'Could not read the latest release' }
+          if ([version]$version -le [version]$latest.TrimStart('v')) {
+            Write-Host "Version $tag has already been released or superseded."
+            exit 0
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
       - uses: actions/setup-node@v4
+        if: steps.version.outputs.tag != ''
         with:
           node-version: 24
       - run: npm ci
+        if: steps.version.outputs.tag != ''
         working-directory: frontend
       - name: Build signed Windows installer
+        if: steps.version.outputs.tag != ''
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         shell: pwsh
-        run: ./release/build-release.ps1 -Tag $env:GITHUB_REF_NAME
+        run: ./release/build-release.ps1 -Tag $env:RELEASE_TAG
       - name: Publish release
+        if: steps.version.outputs.tag != ''
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         shell: pwsh
         run: |
-          $tag = $env:GITHUB_REF_NAME
+          $tag = $env:RELEASE_TAG
+          $ref = git ls-remote --tags origin "refs/tags/$tag"
+          if ($LASTEXITCODE) { throw 'Could not look up the release tag' }
+          if ($ref) {
+            git fetch origin "refs/tags/$tag"
+            if ($LASTEXITCODE) { throw 'Could not fetch the existing tag' }
+            $tagCommit = git rev-parse 'FETCH_HEAD^{commit}'
+            if ($LASTEXITCODE -or $tagCommit -ne $env:GITHUB_SHA) {
+              throw "Tag $tag already points to a different commit"
+            }
+          } else {
+            git push origin "${env:GITHUB_SHA}:refs/tags/$tag"
+            if ($LASTEXITCODE) { throw 'Could not create the release tag' }
+          }
           $packages = "$tag-packages"
-          gh release create $packages release/rqtool-windows-x64.exe --target $env:GITHUB_SHA --prerelease --latest=false --title "RQTool $tag — update package" --notes "Package used by the online installer and app updater."
-          if ($LASTEXITCODE) { throw 'Could not publish update package' }
-          gh release create $tag --verify-tag --draft --generate-notes --notes "Для установки скачайте **RQTool-Online-Setup.exe**. Файлы JSON используются установщиком и приложением автоматически."
-          if ($LASTEXITCODE) { throw 'Could not create release draft' }
-          gh release upload $tag release/RQTool-Online-Setup.exe release/latest.json release/rqtool-install.json
+          $packageTag = gh release view $packages --json tagName --jq .tagName 2>$null
+          if ($LASTEXITCODE) {
+            gh release create $packages --target $env:GITHUB_SHA --prerelease --latest=false --title "RQTool $tag — update package" --notes "Package used by the online installer and app updater."
+            if ($LASTEXITCODE) { throw 'Could not create update package release' }
+          }
+          gh release upload $packages release/rqtool-windows-x64.exe --clobber
+          if ($LASTEXITCODE) { throw 'Could not upload update package' }
+          $draft = gh release view $tag --json isDraft --jq .isDraft 2>$null
+          if ($LASTEXITCODE) {
+            gh release create $tag --verify-tag --draft --generate-notes --notes "Для установки скачайте **RQTool-Online-Setup.exe**. Файлы JSON используются установщиком и приложением автоматически."
+            if ($LASTEXITCODE) { throw 'Could not create release draft' }
+          } elseif ($draft -ne 'true') {
+            throw "Release $tag is already published"
+          }
+          gh release upload $tag release/RQTool-Online-Setup.exe release/latest.json release/rqtool-install.json --clobber
           if ($LASTEXITCODE) { throw 'Could not upload release assets' }
           gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw 'Could not publish release' }
