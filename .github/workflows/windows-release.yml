@@ -32,7 +32,7 @@ jobs:
         run: |
           gh release create $env:GITHUB_REF_NAME --verify-tag --draft --generate-notes
           if ($LASTEXITCODE) { throw 'Could not create release draft' }
-          gh release upload $env:GITHUB_REF_NAME release/RQTool-Setup.exe release/rqtool-windows-x64.exe release/rqtool-windows-x64.exe.sig release/latest.json release/rqtool-install.json
+          gh release upload $env:GITHUB_REF_NAME release/RQTool-Online-Setup.exe release/rqtool-windows-x64.exe release/rqtool-windows-x64.exe.sig release/latest.json release/rqtool-install.json
           if ($LASTEXITCODE) { throw 'Could not upload release assets' }
           gh release edit $env:GITHUB_REF_NAME --draft=false --latest
           if ($LASTEXITCODE) { throw 'Could not publish release' }

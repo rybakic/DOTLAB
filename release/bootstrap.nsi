@@ -7,7 +7,7 @@ Unicode true
 
 Name "RQTool"
 !ifndef SETUP_OUTPUT
-  !define SETUP_OUTPUT "RQTool-Setup.exe"
+  !define SETUP_OUTPUT "RQTool-Online-Setup.exe"
 !endif
 OutFile "${SETUP_OUTPUT}"
 RequestExecutionLevel user
