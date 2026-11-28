@@ -45,7 +45,11 @@ $metadata = @{
     }
 }
 $metadata | ConvertTo-Json -Depth 5 | Set-Content "$PSScriptRoot/latest.json" -Encoding utf8
-Copy-Item -LiteralPath "$PSScriptRoot/latest.json" -Destination "$PSScriptRoot/rqtool-install.json"
+# Previously distributed bootstraps validate the original repository URL.
+if ($env:RYBAQ_RELEASE_REPOSITORY -ieq 'rybakic/DOTLAB') {
+    $metadata.platforms['windows-x86_64'].url = "https://github.com/rybakic/RQTool/releases/download/$Tag/$assetName"
+}
+$metadata | ConvertTo-Json -Depth 5 | Set-Content "$PSScriptRoot/rqtool-install.json" -Encoding utf8
 
 $makensis = Get-ChildItem -LiteralPath "$env:LOCALAPPDATA/tauri" -Directory |
     Where-Object { $_.Name -like 'NSIS*' } |

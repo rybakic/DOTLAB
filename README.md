@@ -7,9 +7,9 @@
 <p align="center">Настраиваемый прицел и быстрые сообщения в игровом чате для Windows.</p>
 
 <p align="center">
-  <a href="https://github.com/rybakic/RQTool/releases/latest/download/DOTLAB-Download-Setup.exe"><strong>Скачать для Windows x64</strong></a>
+  <a href="https://github.com/rybakic/DOTLAB/releases/latest/download/DOTLAB-Download-Setup.exe"><strong>Скачать для Windows x64</strong></a>
   ·
-  <a href="https://github.com/rybakic/RQTool/releases">Все версии</a>
+  <a href="https://github.com/rybakic/DOTLAB/releases">Все версии</a>
 </p>
 
 ## Возможности

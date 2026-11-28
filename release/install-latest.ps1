@@ -20,6 +20,9 @@ try {
     $expected = $asset.sha256
     if ($expected -notmatch '^[0-9a-f]{64}$') { throw 'The release has no installer checksum.' }
     $repoPattern = [regex]::Escape($Repository)
+    if ($Repository -ieq 'rybakic/DOTLAB') {
+        $repoPattern = '(?:rybakic/DOTLAB|rybakic/RQTool)'
+    }
     if ($asset.url -notmatch "^https://github\.com/$repoPattern/releases/download/[^/]+/rqtool-windows-x64\.exe$") {
         throw 'Invalid installer URL.'
     }
