@@ -1,0 +1,38 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      RYBAQ_RELEASE_REPOSITORY: ${{ github.repository }}
+      RYBAQ_UPDATER_PUBLIC_KEY: ${{ vars.RYBAQ_UPDATER_PUBLIC_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: frontend
+      - name: Build signed Windows installer
+        shell: pwsh
+        run: ./release/build-release.ps1 -Tag $env:GITHUB_REF_NAME
+      - name: Publish release
+        shell: pwsh
+        run: |
+          gh release create $env:GITHUB_REF_NAME --verify-tag --draft --generate-notes
+          if ($LASTEXITCODE) { throw 'Could not create release draft' }
+          gh release upload $env:GITHUB_REF_NAME release/RQTool-Setup.exe release/rqtool-windows-x64.exe release/rqtool-windows-x64.exe.sig release/latest.json
+          if ($LASTEXITCODE) { throw 'Could not upload release assets' }
+          gh release edit $env:GITHUB_REF_NAME --draft=false --latest
+          if ($LASTEXITCODE) { throw 'Could not publish release' }

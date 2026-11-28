@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RQTool",
+  "version": "0.2.0",
+  "identifier": "com.rybaq.tools",
+  "build": {
+    "beforeDevCommand": "npm run start -- --host 127.0.0.1",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:4200",
+    "frontendDist": "../dist/rybaq-ui/browser"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "title": "RQTool",
+      "width": 970,
+      "height": 620,
+      "minWidth": 780,
+      "minHeight": 530
+    }],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "windows": {
+      "allowDowngrades": false,
+      "nsis": { "languages": ["Russian", "English"] }
+    },
+    "icon": ["../public/rybaq-icon.ico"]
+  }
+}

@@ -1,0 +1,15 @@
+/target/
+/frontend/node_modules/
+/frontend/.angular/
+/frontend/dist/
+/frontend/src-tauri/target/
+/release/*.exe
+/release/*.sig
+/release/latest.json
+/frontend/.agents/
+/frontend/.claude/
+/frontend/agent/
+/frontend/src-tauri/gen/
+*.key
+.env
+.env.*
