@@ -2,7 +2,7 @@
   <div class="shell">
     <aside class="menu">
       <div class="brand">
-        <img src="rybaq-logo.png" alt="" width="36" height="36" />
+        <img class="flex-none" src="rybaq-logo.png" alt="" width="36" height="36" />
         <span>RQTool</span>
       </div>
       <nav aria-label="Разделы настроек">
@@ -42,246 +42,270 @@
       <header>
         <h1>{{ headings[tab()] }}</h1>
         @if (engine.available) {
-          <label class="check"
-            ><input
-              type="checkbox"
-              tuiSwitch
-              [disabled]="!state()"
-              [ngModel]="settings().enabled"
-              (ngModelChange)="set('enabled', $event)"
-            />
-            Прицел включён</label
-          >
+        <label class="check"
+          ><input
+            type="checkbox"
+            tuiSwitch
+            [disabled]="!state()"
+            [ngModel]="settings().enabled"
+            (ngModelChange)="set('enabled', $event)"
+          />
+          Прицел включён</label
+        >
         } @else {
-          <span class="muted">Предпросмотр интерфейса</span>
+        <span class="muted">Предпросмотр интерфейса</span>
         }
       </header>
       @if (updateVersion(); as version) {
-        <div tuiNotification size="l" class="update-offer">
-          <span class="update-message" role="status">Доступна версия {{ version }}</span>
-          <button tuiButton size="s" type="button" [disabled]="updating()" (click)="installUpdate(version)">
-            {{ updating() ? 'Загрузка…' : 'Обновить' }}
-          </button>
-        </div>
-      }
-      @if (error()) {
-        <p role="alert">{{ error() }}</p>
-      }
-      @if (engine.available && !state() && !error()) {
-        <p class="muted">Подключение к Rust…</p>
+      <div tuiNotification size="l" class="update-offer">
+        <span class="update-message" role="status">Доступна версия {{ version }}</span>
+        <button
+          tuiButton
+          size="s"
+          type="button"
+          [disabled]="updating()"
+          (click)="installUpdate(version)"
+        >
+          {{ updating() ? 'Загрузка…' : 'Обновить' }}
+        </button>
+      </div>
+      } @if (error()) {
+      <p role="alert">{{ error() }}</p>
+      } @if (engine.available && !state() && !error()) {
+      <p class="muted">Подключение к Rust…</p>
       }
       <fieldset [disabled]="engine.available && !state()">
         @if (tab() === 'appearance') {
-          <section class="preview" aria-label="Предпросмотр прицела">
-            <svg viewBox="-90 -90 180 180" role="img" aria-label="Текущая форма прицела">
-              @for (layer of layers(); track layer.id) {
-                <g
-                  [attr.stroke]="layer.color"
-                  stroke-linecap="round"
-                  [attr.fill]="layer.color"
-                  [attr.transform]="'rotate(' + settings().rotation + ')'"
-                >
-                  @if (settings().kind === 'cross') {
-                    <path
-                      [attr.d]="arms()"
-                      fill="none"
-                      [attr.stroke-width]="settings().width + layer.border * 2"
-                    />
-                    @if (settings().dot) {
-                      <circle
-                        cx="0"
-                        cy="0"
-                        [attr.r]="settings().dotDiameter / 2 + layer.border"
-                        stroke="none"
-                      />
-                    }
-                  } @else {
-                    <circle
-                      cx="0"
-                      cy="0"
-                      [attr.r]="settings().width + layer.border"
-                      stroke="none"
-                    />
-                  }
-                </g>
+        <section class="preview" aria-label="Предпросмотр прицела">
+          <svg viewBox="-90 -90 180 180" role="img" aria-label="Текущая форма прицела">
+            @for (layer of layers(); track layer.id) {
+            <g
+              [attr.stroke]="layer.color"
+              stroke-linecap="round"
+              [attr.fill]="layer.color"
+              [attr.transform]="'rotate(' + settings().rotation + ')'"
+            >
+              @if (settings().kind === 'cross') {
+              <path
+                [attr.d]="arms()"
+                fill="none"
+                [attr.stroke-width]="settings().width + layer.border * 2"
+              />
+              @if (settings().dot) {
+              <circle
+                cx="0"
+                cy="0"
+                [attr.r]="settings().dotDiameter / 2 + layer.border"
+                stroke="none"
+              />
+              } } @else {
+              <circle cx="0" cy="0" [attr.r]="settings().width + layer.border" stroke="none" />
               }
-            </svg>
-          </section>
-          <div class="columns">
-            <section>
-              <h2>Форма и цвет</h2>
-              <div class="choices" role="group" aria-label="Форма прицела">
-                <button
-                  type="button"
-                  tuiButton
-                  size="s"
-                  [appearance]="settings().kind === 'cross' ? 'primary' : 'secondary'"
-                  [attr.aria-pressed]="settings().kind === 'cross'"
-                  (click)="set('kind', 'cross')"
-                >
-                  Крест
-                </button>
-                <button
-                  type="button"
-                  tuiButton
-                  size="s"
-                  [appearance]="settings().kind === 'dot' ? 'primary' : 'secondary'"
-                  [attr.aria-pressed]="settings().kind === 'dot'"
-                  (click)="set('kind', 'dot')"
-                >
-                  Точка
-                </button>
-              </div>
-              <tui-textfield class="color-field" tuiTextfieldSize="m">
-                <label tuiLabel for="crosshair-color">Цвет</label>
-                <input
-                  id="crosshair-color"
-                  tuiInputColor
-                  format="hex"
-                  [ngModel]="settings().color"
-                  (ngModelChange)="setColor($event)"
-                />
-              </tui-textfield>
-              <label class="check"
-                ><input
-                  type="checkbox"
-                  tuiCheckbox
-                  [ngModel]="settings().outline"
-                  (ngModelChange)="set('outline', $event)"
-                />
-                Обводка</label
+            </g>
+            }
+          </svg>
+        </section>
+        <div class="columns">
+          <section class="rounded-xl p-4 bg-[#191B22]">
+            <h2>Форма и цвет</h2>
+            <div class="choices" role="group" aria-label="Форма прицела">
+              <button
+                type="button"
+                tuiButton
+                size="s"
+                [appearance]="settings().kind === 'cross' ? 'primary' : 'secondary'"
+                [attr.aria-pressed]="settings().kind === 'cross'"
+                (click)="set('kind', 'cross')"
               >
-              <label class="check"
-                ><input
-                  type="checkbox"
-                  tuiCheckbox
-                  [disabled]="settings().kind !== 'cross'"
-                  [ngModel]="settings().tShape"
-                  (ngModelChange)="set('tShape', $event)"
-                />
-                Т-образный прицел</label
+                Крест
+              </button>
+              <button
+                type="button"
+                tuiButton
+                size="s"
+                [appearance]="settings().kind === 'dot' ? 'primary' : 'secondary'"
+                [attr.aria-pressed]="settings().kind === 'dot'"
+                (click)="set('kind', 'dot')"
               >
-              <label class="check"
-                ><input
-                  type="checkbox"
-                  tuiCheckbox
-                  [disabled]="settings().kind !== 'cross'"
-                  [ngModel]="settings().dot"
-                  (ngModelChange)="set('dot', $event)"
-                />
-                Точка в центре</label
-              >
-            </section>
-            <section>
-              <h2>Размеры</h2>
-              @for (control of numberFields; track control.key) {
-                @if (visible(control.key)) {
-                  <tui-textfield class="dimension-field" tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
-                    <label tuiLabel [for]="control.key">{{ control.label }}</label>
-                    <input
-                      #numberInput
-                      #numberModel="ngModel"
-                      [id]="control.key"
-                      tuiInputNumber
-                      [min]="control.min"
-                      [max]="control.max"
-                      [step]="control.step"
-                      [ngModel]="settings()[control.key]"
-                      (ngModelChange)="changeNumber(control, $event)"
-                      (blur)="finishNumber(control, numberModel)"
-                      (keydown.enter)="numberInput.blur()"
-                    />
-                  </tui-textfield>
-                }
-              }
-              <label class="check">
-                <input type="checkbox" tuiCheckbox
-                  [ngModel]="settings().hideOnRightClick"
-                  (ngModelChange)="set('hideOnRightClick', $event)" />
-                Скрывать при удержании ПКМ
-              </label>
-            </section>
-          </div>
-        } @else if (tab() === 'window') {
-          @if (engine.available) {
-            <h2>Область прицела</h2>
-            <div class="choices">
-              <tui-textfield
-                class="window-field"
-                tuiChevron
-                tuiTextfieldSize="m"
-                [stringify]="windowName"
-                [tuiTextfieldCleaner]="false"
-              >
-                <input
-                  tuiSelect
-                  aria-label="Окно игры"
-                  [ngModel]="state()?.target ?? wholeScreen"
-                  (ngModelChange)="selectTarget($event ?? wholeScreen)"
-                />
-                <tui-data-list *tuiDropdown>
-                  <button tuiOption type="button" [value]="wholeScreen">Весь экран</button>
-                  @for (item of state()?.windows ?? []; track item.id) {
-                    <button tuiOption type="button" [value]="item.id">{{ item.name }}</button>
-                  }
-                </tui-data-list>
-              </tui-textfield>
-              <button tuiButton size="s" appearance="secondary" type="button" (click)="refresh()">
-                Обновить окна
+                Точка
               </button>
             </div>
-          }
-          @if (!engine.available) {
-            <p class="muted">Выбор окна игры доступен в настольной версии.</p>
-          } @else {
-            @if (state()?.settings?.window_title && !state()?.target) {
-              <p class="muted">Ожидание окна {{ state()?.settings?.window_title }}</p>
-            }
-          }
-        } @else {
-          @if (engine.available) {
-            <p class="muted">Бинды отправляют сообщение через Enter в активном выбранном окне игры.</p>
-            <div class="bind-editor">
-              <tui-textfield tuiTextfieldSize="m">
-                <label tuiLabel for="bind-message">Сообщение</label>
-                <input id="bind-message" tuiInput maxlength="200" placeholder="Текст для игрового чата"
-                  [ngModel]="draftMessage()" (ngModelChange)="draftMessage.set($event ?? '')" />
-              </tui-textfield>
-              <div class="choices">
-                <button tuiButton size="s" appearance="secondary" type="button"
-                  (click)="capturingChatKey.set(true)"
-                  (keydown)="captureChatKey($event)"
-                  (pointerdown)="captureMouse($event)"
-                  (auxclick)="$event.preventDefault()"
-                  (blur)="capturingChatKey.set(false)">
-                  {{ capturingChatKey() ? 'Нажмите клавишу или боковую кнопку' : chatKeyName(draftKey()) }}
-                </button>
-                <button tuiButton size="s" type="button"
-                  [disabled]="!draftKey() || !draftMessage().trim()" (click)="saveBind()">
-                  {{ editingKey() ? 'Сохранить' : 'Добавить бинд' }}
-                </button>
-                @if (editingKey()) {
-                  <button tuiButton size="s" appearance="flat" type="button" (click)="resetBind()">Отмена</button>
-                }
-              </div>
-            </div>
-            <ul class="bind-list">
-              @for (bind of state()?.settings?.chat_binds ?? []; track bind.key) {
-                <li>
-                  <kbd>{{ chatKeyName(bind.key) }}</kbd>
-                  <span>{{ bind.message }}</span>
-                  <button tuiButton size="s" appearance="flat" type="button" (click)="editBind(bind)">Изменить</button>
-                  <button tuiButton size="s" appearance="flat" type="button" (click)="removeBind(bind.key)">Удалить</button>
-                </li>
-              } @empty {
-                <li class="muted">Сохранённых биндов пока нет.</li>
+            <tui-textfield class="color-field" tuiTextfieldSize="m">
+              <label tuiLabel for="crosshair-color">Цвет</label>
+              <input
+                id="crosshair-color"
+                tuiInputColor
+                format="hex"
+                [ngModel]="settings().color"
+                (ngModelChange)="setColor($event)"
+              />
+            </tui-textfield>
+            <label class="check"
+              ><input
+                type="checkbox"
+                tuiCheckbox
+                [ngModel]="settings().outline"
+                (ngModelChange)="set('outline', $event)"
+              />
+              Обводка</label
+            >
+            <label class="check"
+              ><input
+                type="checkbox"
+                tuiCheckbox
+                [disabled]="settings().kind !== 'cross'"
+                [ngModel]="settings().tShape"
+                (ngModelChange)="set('tShape', $event)"
+              />
+              Т-образный прицел</label
+            >
+            <label class="check"
+              ><input
+                type="checkbox"
+                tuiCheckbox
+                [disabled]="settings().kind !== 'cross'"
+                [ngModel]="settings().dot"
+                (ngModelChange)="set('dot', $event)"
+              />
+              Точка в центре</label
+            >
+          </section>
+          <section class="rounded-xl p-4 bg-[#191B22]">
+            <h2>Размеры</h2>
+            @for (control of numberFields; track control.key) { @if (visible(control.key)) {
+            <tui-textfield
+              class="dimension-field"
+              tuiTextfieldSize="m"
+              [tuiTextfieldCleaner]="false"
+            >
+              <label tuiLabel [for]="control.key">{{ control.label }}</label>
+              <input
+                #numberInput
+                #numberModel="ngModel"
+                [id]="control.key"
+                tuiInputNumber
+                [min]="control.min"
+                [max]="control.max"
+                [step]="control.step"
+                [ngModel]="settings()[control.key]"
+                (ngModelChange)="changeNumber(control, $event)"
+                (blur)="finishNumber(control, numberModel)"
+                (keydown.enter)="numberInput.blur()"
+              />
+            </tui-textfield>
+            } }
+            <label class="check">
+              <input
+                type="checkbox"
+                tuiCheckbox
+                [ngModel]="settings().hideOnRightClick"
+                (ngModelChange)="set('hideOnRightClick', $event)"
+              />
+              Скрывать при удержании ПКМ
+            </label>
+          </section>
+        </div>
+        } @else if (tab() === 'window') { @if (engine.available) {
+        <h2>Область прицела</h2>
+        <div class="choices">
+          <tui-textfield
+            class="window-field"
+            tuiChevron
+            tuiTextfieldSize="m"
+            [stringify]="windowName"
+            [tuiTextfieldCleaner]="false"
+          >
+            <input
+              tuiSelect
+              aria-label="Окно игры"
+              [ngModel]="state()?.target ?? wholeScreen"
+              (ngModelChange)="selectTarget($event ?? wholeScreen)"
+            />
+            <tui-data-list *tuiDropdown>
+              <button tuiOption type="button" [value]="wholeScreen">Весь экран</button>
+              @for (item of state()?.windows ?? []; track item.id) {
+              <button tuiOption type="button" [value]="item.id">{{ item.name }}</button>
               }
-            </ul>
-          } @else {
-            <p class="muted">Бинды доступны в настольной версии.</p>
+            </tui-data-list>
+          </tui-textfield>
+          <button tuiButton size="s" appearance="secondary" type="button" (click)="refresh()">
+            Обновить окна
+          </button>
+        </div>
+        } @if (!engine.available) {
+        <p class="muted">Выбор окна игры доступен в настольной версии.</p>
+        } @else { @if (state()?.settings?.window_title && !state()?.target) {
+        <p class="muted">Ожидание окна {{ state()?.settings?.window_title }}</p>
+        } } } @else { @if (engine.available) {
+        <p class="muted">Бинды отправляют сообщение через Enter в активном выбранном окне игры.</p>
+        <div class="bind-editor">
+          <tui-textfield tuiTextfieldSize="m">
+            <label tuiLabel for="bind-message">Сообщение</label>
+            <input
+              id="bind-message"
+              tuiInput
+              maxlength="200"
+              placeholder="Текст для игрового чата"
+              [ngModel]="draftMessage()"
+              (ngModelChange)="draftMessage.set($event ?? '')"
+            />
+          </tui-textfield>
+          <div class="choices">
+            <button
+              tuiButton
+              size="s"
+              appearance="secondary"
+              type="button"
+              (click)="capturingChatKey.set(true)"
+              (keydown)="captureChatKey($event)"
+              (pointerdown)="captureMouse($event)"
+              (auxclick)="$event.preventDefault()"
+              (blur)="capturingChatKey.set(false)"
+            >
+              {{ capturingChatKey() ? 'Нажмите клавишу или боковую кнопку' : chatKeyName(draftKey())
+              }}
+            </button>
+            <button
+              tuiButton
+              size="s"
+              type="button"
+              [disabled]="!draftKey() || !draftMessage().trim()"
+              (click)="saveBind()"
+            >
+              {{ editingKey() ? 'Сохранить' : 'Добавить бинд' }}
+            </button>
+            @if (editingKey()) {
+            <button tuiButton size="s" appearance="flat" type="button" (click)="resetBind()">
+              Отмена
+            </button>
+            }
+          </div>
+        </div>
+        <ul class="bind-list">
+          @for (bind of state()?.settings?.chat_binds ?? []; track bind.key) {
+          <li>
+            <kbd>{{ chatKeyName(bind.key) }}</kbd>
+            <span>{{ bind.message }}</span>
+            <button tuiButton size="s" appearance="flat" type="button" (click)="editBind(bind)">
+              Изменить
+            </button>
+            <button
+              tuiButton
+              size="s"
+              appearance="flat"
+              type="button"
+              (click)="removeBind(bind.key)"
+            >
+              Удалить
+            </button>
+          </li>
+          } @empty {
+          <li class="muted">Сохранённых биндов пока нет.</li>
           }
-        }
-
+        </ul>
+        } @else {
+        <p class="muted">Бинды доступны в настольной версии.</p>
+        } }
       </fieldset>
     </main>
   </div>
