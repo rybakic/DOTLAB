@@ -1,0 +1,73 @@
+@if (vm.engine.available) {
+  <p class="muted">Бинды отправляют сообщение через Enter в активном выбранном окне игры.</p>
+  <div class="bind-editor">
+    <tui-textfield tuiTextfieldSize="m">
+      <label tuiLabel for="bind-message">Сообщение</label>
+      <input
+        id="bind-message"
+        tuiInput
+        maxlength="200"
+        placeholder="Текст для игрового чата"
+        [ngModel]="vm.draftMessage()"
+        (ngModelChange)="vm.draftMessage.set($event ?? '')"
+      />
+    </tui-textfield>
+    <div class="choices">
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        (click)="vm.capturingChatKey.set(true)"
+        (keydown)="vm.captureChatKey($event)"
+        (pointerdown)="vm.captureMouse($event)"
+        (auxclick)="$event.preventDefault()"
+        (blur)="vm.capturingChatKey.set(false)"
+      >
+        {{
+          vm.capturingChatKey()
+            ? 'Нажмите клавишу или боковую кнопку'
+            : vm.chatKeyName(vm.draftKey())
+        }}
+      </button>
+      <button
+        tuiButton
+        size="s"
+        type="button"
+        [disabled]="!vm.draftKey() || !vm.draftMessage().trim()"
+        (click)="vm.saveBind()"
+      >
+        {{ vm.editingKey() ? 'Сохранить' : 'Добавить бинд' }}
+      </button>
+      @if (vm.editingKey()) {
+        <button tuiButton size="s" appearance="flat" type="button" (click)="vm.resetBind()">
+          Отмена
+        </button>
+      }
+    </div>
+  </div>
+  <ul class="bind-list">
+    @for (bind of vm.state()?.settings?.chat_binds ?? []; track bind.key) {
+      <li>
+        <kbd>{{ vm.chatKeyName(bind.key) }}</kbd>
+        <span>{{ bind.message }}</span>
+        <button tuiButton size="s" appearance="flat" type="button" (click)="vm.editBind(bind)">
+          Изменить
+        </button>
+        <button
+          tuiButton
+          size="s"
+          appearance="flat"
+          type="button"
+          (click)="vm.removeBind(bind.key)"
+        >
+          Удалить
+        </button>
+      </li>
+    } @empty {
+      <li class="muted">Сохранённых биндов пока нет.</li>
+    }
+  </ul>
+} @else {
+  <p class="muted">Бинды доступны в настольной версии.</p>
+}

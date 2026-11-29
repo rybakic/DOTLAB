@@ -4,7 +4,13 @@ use windows::{
     Win32::{Foundation::*, Graphics::Gdi::*, UI::WindowsAndMessaging::*},
 };
 
-pub struct Overlay(HWND);
+struct RenderedFrame {
+    settings: Settings,
+    scale: f32,
+    center: POINT,
+}
+
+pub struct Overlay(HWND, Option<RenderedFrame>);
 
 impl Overlay {
     pub fn new() -> Result<Self> {
@@ -27,13 +33,28 @@ impl Overlay {
                 None,
                 None,
             )
-            .map(Self)
+            .map(|window| Self(window, None))
         }
     }
 
-    pub fn draw(&self, settings: &Settings, scale: f32, center: Option<POINT>) -> Result<()> {
+    pub fn draw(&mut self, settings: &Settings, scale: f32, center: Option<POINT>) -> Result<()> {
+        let center = match center {
+            Some(center) => center,
+            None => unsafe { Self::monitor_center()? },
+        };
+        if self.1.as_ref().is_some_and(|frame| {
+            frame.settings == *settings && frame.scale == scale && frame.center == center
+        }) {
+            return Ok(());
+        }
         let (side, pixels) = rasterize(settings, scale);
-        unsafe { self.present(side, &pixels, center) }
+        unsafe { self.present(side, &pixels, center)? };
+        self.1 = Some(RenderedFrame {
+            settings: settings.clone(),
+            scale,
+            center,
+        });
+        Ok(())
     }
 }
 
@@ -95,23 +116,22 @@ pub(crate) fn rasterize(settings: &Settings, scale: f32) -> (i32, Vec<u8>) {
 }
 
 impl Overlay {
-    unsafe fn present(&self, side: i32, pixels: &[u8], center: Option<POINT>) -> Result<()> {
-        let center = if let Some(center) = center {
-            center
-        } else {
-            let foreground = GetForegroundWindow();
-            let monitor = MonitorFromWindow(foreground, MONITOR_DEFAULTTOPRIMARY);
-            let mut monitor_info = MONITORINFO {
-                cbSize: size_of::<MONITORINFO>() as u32,
-                ..Default::default()
-            };
-            GetMonitorInfoW(monitor, &mut monitor_info).ok()?;
-            let area = monitor_info.rcMonitor;
-            POINT {
-                x: (area.left + area.right) / 2,
-                y: (area.top + area.bottom) / 2,
-            }
+    unsafe fn monitor_center() -> Result<POINT> {
+        let foreground = GetForegroundWindow();
+        let monitor = MonitorFromWindow(foreground, MONITOR_DEFAULTTOPRIMARY);
+        let mut monitor_info = MONITORINFO {
+            cbSize: size_of::<MONITORINFO>() as u32,
+            ..Default::default()
         };
+        GetMonitorInfoW(monitor, &mut monitor_info).ok()?;
+        let area = monitor_info.rcMonitor;
+        Ok(POINT {
+            x: (area.left + area.right) / 2,
+            y: (area.top + area.bottom) / 2,
+        })
+    }
+
+    unsafe fn present(&self, side: i32, pixels: &[u8], center: POINT) -> Result<()> {
         let position = POINT {
             x: center.x - side / 2,
             y: center.y - side / 2,

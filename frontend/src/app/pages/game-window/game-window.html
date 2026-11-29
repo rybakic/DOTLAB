@@ -1,0 +1,33 @@
+@if (vm.engine.available) {
+  <h2>Область прицела</h2>
+  <div class="choices">
+    <tui-textfield
+      class="window-field"
+      tuiChevron
+      tuiTextfieldSize="m"
+      [stringify]="vm.windowName"
+      [tuiTextfieldCleaner]="false"
+    >
+      <input
+        tuiSelect
+        aria-label="Окно игры"
+        [ngModel]="vm.state()?.target ?? vm.wholeScreen"
+        (ngModelChange)="vm.selectTarget($event ?? vm.wholeScreen)"
+      />
+      <tui-data-list *tuiDropdown>
+        <button tuiOption type="button" [value]="vm.wholeScreen">Весь экран</button>
+        @for (item of vm.state()?.windows ?? []; track item.id) {
+          <button tuiOption type="button" [value]="item.id">{{ item.name }}</button>
+        }
+      </tui-data-list>
+    </tui-textfield>
+    <button tuiButton size="s" appearance="secondary" type="button" (click)="vm.refresh()">
+      Обновить окна
+    </button>
+  </div>
+} @else {
+  <p class="muted">Выбор окна игры доступен в настольной версии.</p>
+}
+@if (vm.engine.available && vm.state()?.settings?.window_title && !vm.state()?.target) {
+  <p class="muted">Ожидание окна {{ vm.state()?.settings?.window_title }}</p>
+}

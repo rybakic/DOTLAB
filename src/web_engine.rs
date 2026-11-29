@@ -12,6 +12,7 @@ use std::{
 #[serde(tag = "action", rename_all = "snake_case")]
 pub(crate) enum Command {
     State,
+    SaveSettings,
     Settings { patch: Value },
     Target { id: Option<String> },
 }
@@ -105,6 +106,9 @@ impl Engine {
 fn apply(app: &mut App, command: Command) -> Result<Value, String> {
     match command {
         Command::State => {}
+        Command::SaveSettings => app
+            .persist()
+            .map_err(|error| format!("Не удалось сохранить настройки перед обновлением: {error}"))?,
         Command::Settings { patch } => {
             let mut value =
                 serde_json::to_value(&app.settings).map_err(|error| error.to_string())?;

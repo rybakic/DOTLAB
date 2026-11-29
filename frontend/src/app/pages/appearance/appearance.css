@@ -1,0 +1,105 @@
+button[popovertarget] {
+  anchor-name: var(--palette-anchor);
+}
+
+.palette-popover {
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+}
+
+@supports (top: anchor(center)) {
+  .palette-popover {
+    position: fixed;
+    position-anchor: var(--palette-anchor);
+    inset: auto;
+    top: calc(anchor(bottom) + 0.5rem);
+    left: anchor(left);
+    margin: 0;
+    position-try-fallbacks: flip-block;
+  }
+
+  .palette-popover-right {
+    position: fixed;
+    position-anchor: var(--palette-anchor);
+    inset: auto;
+    top: calc(anchor(bottom) + 0.5rem);
+    right: anchor(right);
+    margin: 0;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.color-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+.color-swatch {
+  display: grid;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  background: repeating-conic-gradient(#8a8a8a 0% 25%, #4c4c4c 0% 50%) 0 / 0.625rem 0.625rem;
+}
+
+.color-code {
+  color: var(--tui-text-secondary);
+  font-family: ui-monospace, monospace;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: 11rem;
+  background: #191b22;
+  border-radius: var(--radius-xl) /* 0.75rem = 12px */;
+}
+.preview svg {
+  width: 11rem;
+  height: 11rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+.checks {
+  display: grid;
+  gap: 0.5rem;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 1rem;
+  column-gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}

@@ -136,14 +136,12 @@ impl App {
         self.target = Some(window);
     }
 
-    fn persist(&mut self) {
-        if self.settings == self.last_saved {
-            return;
+    fn persist(&mut self) -> std::io::Result<()> {
+        if self.settings != self.last_saved || !self.settings_path.is_file() {
+            write_settings(&self.settings_path, &self.settings)?;
+            self.last_saved = self.settings.clone();
         }
-        match write_settings(&self.settings_path, &self.settings) {
-            Ok(()) => self.last_saved = self.settings.clone(),
-            Err(error) => self.status = format!("Не удалось сохранить настройки: {error}"),
-        }
+        Ok(())
     }
 
     fn restore_target(&mut self, foreground: HWND) {
@@ -190,7 +188,7 @@ impl App {
 
 impl Drop for App {
     fn drop(&mut self) {
-        self.persist();
+        let _ = self.persist();
     }
 }
 
@@ -226,7 +224,9 @@ impl eframe::App for App {
             .is_some_and(|deadline| Instant::now() >= deadline)
         {
             self.pending_save = None;
-            self.persist();
+            if let Err(error) = self.persist() {
+                self.status = format!("Не удалось сохранить настройки: {error}");
+            }
         }
         let right_click_held = self.settings.hide_on_right_click
             && unsafe { GetAsyncKeyState(i32::from(VK_RBUTTON.0)) < 0 };
@@ -251,7 +251,7 @@ impl eframe::App for App {
                 if self.overlay.is_none() {
                     self.overlay = Some(overlay::Overlay::new()?);
                 }
-                self.overlay.as_ref().unwrap().draw(
+                self.overlay.as_mut().unwrap().draw(
                     &self.settings,
                     ctx.pixels_per_point(),
                     position,
@@ -268,7 +268,7 @@ impl eframe::App for App {
             Duration::from_millis(if self.settings.hide_on_right_click {
                 16
             } else {
-                33
+                66
             })
         } else {
             Duration::from_secs(1).saturating_sub(self.last_window_refresh.elapsed())
@@ -490,6 +490,7 @@ mod tests {
         let mut settings = Settings::default();
         write_settings(&path, &settings).unwrap();
         settings.hide_on_right_click = true;
+        settings.kind = CrosshairKind::Dot;
         settings.process = Some("stalzonew.exe".into());
         settings.window_title = Some("STALZONE".into());
         write_settings(&path, &settings).unwrap();

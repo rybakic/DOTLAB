@@ -1,0 +1,163 @@
+<div class="appearance grid grid-cols-2 gap-4 items-start">
+  <section
+    class="grid rounded-xl bg-[#191B22] place-items-center aspect-square"
+    aria-label="Предпросмотр прицела"
+  >
+    <svg class="w-50" viewBox="-90 -90 180 180" role="img" aria-label="Текущая форма прицела">
+      @for (layer of vm.layers(); track layer.id) {
+      <g
+        [attr.stroke]="layer.color"
+        stroke-linecap="round"
+        [attr.fill]="layer.color"
+        [attr.transform]="'rotate(' + vm.settings().rotation + ')'"
+      >
+        @if (vm.settings().kind === 'cross') {
+        <path
+          [attr.d]="vm.arms()"
+          fill="none"
+          [attr.stroke-width]="vm.settings().width + layer.border * 2"
+        />
+        @if (vm.settings().dot) {
+        <circle
+          cx="0"
+          cy="0"
+          [attr.r]="vm.settings().dotDiameter / 2 + layer.border"
+          stroke="none"
+        />
+        } } @else {
+        <circle cx="0" cy="0" [attr.r]="vm.settings().width + layer.border" stroke="none" />
+        }
+      </g>
+      }
+    </svg>
+  </section>
+  <section class="grid gap-4 rounded-xl p-4 bg-[#191B22]">
+    <div class="types grid grid-cols-1 gap-2 lg:grid-cols-2">
+      <button
+        type="button"
+        tuiButton
+        size="m"
+        [appearance]="vm.settings().kind === 'cross' ? 'primary' : 'secondary'"
+        [attr.aria-pressed]="vm.settings().kind === 'cross'"
+        (click)="vm.set('kind', 'cross')"
+        class="flex-1"
+        iconStart="@tui.plus"
+      >
+        Перекрестие
+      </button>
+      <button
+        type="button"
+        tuiButton
+        size="m"
+        [appearance]="vm.settings().kind === 'dot' ? 'primary' : 'secondary'"
+        [attr.aria-pressed]="vm.settings().kind === 'dot'"
+        (click)="vm.set('kind', 'dot')"
+        class="flex-1"
+        iconStart="@tui.dot"
+      >
+        Точка
+      </button>
+    </div>
+
+    <div class="checks">
+      <label class="check"
+        ><input
+          type="checkbox"
+          tuiSwitch
+          size="s"
+          [ngModel]="vm.settings().outline"
+          (ngModelChange)="vm.set('outline', $event)"
+        />
+        Обводка</label
+      >
+
+      <label class="check"
+        ><input
+          type="checkbox"
+          tuiSwitch
+          size="s"
+          [disabled]="vm.settings().kind !== 'cross'"
+          [ngModel]="vm.settings().tShape"
+          (ngModelChange)="vm.set('tShape', $event)"
+        />
+        Т-образный прицел</label
+      >
+
+      <label class="check"
+        ><input
+          type="checkbox"
+          tuiSwitch
+          size="s"
+          [disabled]="vm.settings().kind !== 'cross'"
+          [ngModel]="vm.settings().dot"
+          (ngModelChange)="vm.set('dot', $event)"
+        />
+        Точка в центре</label
+      >
+
+      <label class="check">
+        <input
+          type="checkbox"
+          tuiSwitch
+          size="s"
+          [ngModel]="vm.settings().hideOnRightClick"
+          (ngModelChange)="vm.set('hideOnRightClick', $event)"
+        />
+        Скрывать при удержании ПКМ
+      </label>
+    </div>
+
+    <div class="colors grid grid-cols-1 gap-2 lg:grid-cols-2">
+      @for (field of vm.colorFields; track field.key) {
+      <button
+        tuiButton
+        appearance="secondary"
+        size="m"
+        type="button"
+        [attr.popovertarget]="'palette-' + field.key"
+        [style.--palette-anchor]="'--palette-' + field.key"
+        class="flex-1"
+      >
+        <span class="color-swatch" aria-hidden="true">
+          <span [style.background]="vm.settings()[field.key]"></span>
+        </span>
+        {{ field.label }}
+        <!--<span class="color-code">{{ vm.settings()[field.key].toUpperCase() }}</span>-->
+      </button>
+      <div
+        popover
+        class="palette-popover"
+        [id]="'palette-' + field.key"
+        [class.palette-popover-right]="field.key === 'outlineColor'"
+        [style.--palette-anchor]="'--palette-' + field.key"
+      >
+        <app-color-picker
+          [color]="vm.settings()[field.key]"
+          (colorChange)="vm.set(field.key, $event)"
+        />
+      </div>
+      }
+    </div>
+
+    <div class="settings">
+      @for (control of vm.numberFields; track control.key) { @if (vm.visible(control.key)) {
+      <tui-textfield tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+        <label tuiLabel [for]="control.key">{{ control.label }}</label>
+        <input
+          #numberInput
+          #numberModel="ngModel"
+          [id]="control.key"
+          tuiInputNumber
+          [min]="control.min"
+          [max]="control.max"
+          [step]="control.step"
+          [ngModel]="vm.settings()[control.key]"
+          (ngModelChange)="vm.changeNumber(control, $event)"
+          (blur)="vm.finishNumber(control, numberModel)"
+          (keydown.enter)="numberInput.blur()"
+        />
+      </tui-textfield>
+      } }
+    </div>
+  </section>
+</div>

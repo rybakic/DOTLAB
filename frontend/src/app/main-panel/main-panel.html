@@ -1,0 +1,42 @@
+<header>
+  <h1>{{ heading() }}</h1>
+  @if (vm.engine.available) {
+    <label class="check"
+      ><input
+        type="checkbox"
+        tuiSwitch
+        size="m"
+        [showIcons]="true"
+        [disabled]="!vm.state()"
+        [ngModel]="vm.settings().enabled"
+        (ngModelChange)="vm.set('enabled', $event)"
+      />
+      Прицел включён</label
+    >
+  } @else {
+    <span class="muted">Предпросмотр интерфейса</span>
+  }
+</header>
+@if (vm.updateVersion(); as version) {
+  <div tuiNotification size="l" class="update-offer">
+    <span class="update-message" role="status">Доступна версия {{ version }}</span>
+    <button
+      tuiButton
+      size="s"
+      type="button"
+      [disabled]="vm.updating()"
+      (click)="vm.installUpdate(version)"
+    >
+      {{ vm.updating() ? 'Загрузка…' : 'Обновить' }}
+    </button>
+  </div>
+}
+@if (vm.error()) {
+  <p role="alert">{{ vm.error() }}</p>
+}
+@if (vm.engine.available && !vm.state() && !vm.error()) {
+  <p class="muted">Подключение к Rust…</p>
+}
+<fieldset [disabled]="vm.engine.available && !vm.state()">
+  <router-outlet />
+</fieldset>

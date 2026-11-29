@@ -1,0 +1,41 @@
+<div class="grid gap-4 p-4 h-full place-content-start">
+  <div class="grid grid-cols-[auto_1fr]">
+    <div class="h-10">
+      <img src="rybaq-logo.png" alt="" class="h-full w-auto object-contain" />
+    </div>
+    <div class="grid">
+      <span class="text-base font-bold">DOT.<span class="text-[#8270F5]">LAB</span></span>
+      <span class="text-xs font-medium">Crosshair Overlay</span>
+    </div>
+  </div>
+  <nav class="grid gap-2" aria-label="Разделы настроек">
+    @for (section of sections; track section.title; let first = $first) { @if (!first) {
+    <div
+      class="w-full h-0.5 rounded-full bg-linear-to-r from-transparent via-(--tui-service-autofill-background) to-transparent"
+    ></div>
+    }
+    <div class="grid gap-4">
+      <span class="text-(--tui-text-tertiary)">{{ section.title }}</span>
+      <div class="grid gap-2">
+        @for (link of section.links; track link.route) {
+        <a
+          tuiButton
+          size="m"
+          [routerLink]="link.route"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [appearance]="activeLink.isActive ? 'outline-grayscale' : 'flat'"
+          tuiAppearanceMode="checked"
+          #activeLink="routerLinkActive"
+          [iconStart]="link.icon"
+          class="justify-start! gap-2!"
+        >
+          <div class="indicator"></div>
+          {{ link.label }}
+        </a>
+        }
+      </div>
+    </div>
+    }
+  </nav>
+</div>

@@ -49,8 +49,17 @@ async fn install_update(app: tauri::AppHandle, version: String) -> Result<(), St
     }
     // Download and verify before stopping the engine.
     let bytes = update.download(|_, _| {}, || {}).await.map_err(|error| error.to_string())?;
-    let engine = app.state::<Arc<Mutex<Option<Engine>>>>();
-    engine.lock().map_err(|_| "Движок недоступен")?.take();
+    let engine = Arc::clone(app.state::<Arc<Mutex<Option<Engine>>>>().inner());
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        let mut engine = engine.lock().map_err(|_| "Движок недоступен")?;
+        if let Some(running) = engine.as_mut() {
+            running.send(serde_json::json!({ "action": "save_settings" }))?;
+        }
+        engine.take();
+        Ok(())
+    })
+    .await
+    .map_err(|error| error.to_string())??;
     update.install(bytes).map_err(|error| error.to_string())
 }
 

@@ -45,8 +45,15 @@ export class EngineBridge {
   }
 
   installUpdate(version: string): Promise<void> {
-    if (!this.core) return Promise.reject(new Error('Настольный режим недоступен'));
-    return this.core.invoke<void>('install_update', { version });
+    const result = this.queue.then(() => {
+      if (!this.core) throw new Error('Настольный режим недоступен');
+      return this.core.invoke<void>('install_update', { version });
+    });
+    this.queue = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
   }
 
   request(request: EngineRequest): Promise<EngineState> {
