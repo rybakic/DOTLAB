@@ -27,6 +27,7 @@ LangString DownloadTitle ${LANG_RUSSIAN} "Подготовка DOTLAB"
 LangString DownloadSubtitle ${LANG_RUSSIAN} "Загружается последняя версия. Затем откроется мастер установки."
 
 Section
+  SetDetailsPrint none
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File "install-latest.ps1"
@@ -34,9 +35,10 @@ Section
   ${If} ${Silent}
     StrCpy $0 "-Silent"
   ${EndIf}
-  ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\install-latest.ps1" -Repository "${REPOSITORY}" $0' $1
-  ${If} $1 != 0
-    SetErrorLevel 1
-    Abort
-  ${EndIf}
+  nsExec::Exec '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\install-latest.ps1" -Repository "${REPOSITORY}" $0'
+  Pop $1
+  StrCmp $1 "0" done
+  SetErrorLevel 1
+  Abort
+done:
 SectionEnd

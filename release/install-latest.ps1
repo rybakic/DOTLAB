@@ -27,9 +27,11 @@ try {
     if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) {
         throw 'Installer checksum mismatch.'
     }
-    $launch = @{ FilePath = $installer; Wait = $true; PassThru = $true }
+    $launch = @{ FilePath = $installer; PassThru = $true }
     if ($Silent) { $launch.ArgumentList = '/S' }
     $process = Start-Process @launch
+    # Wait only for the installer. The setup wizard can start DOTLAB before exiting.
+    $process.WaitForExit()
     if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)." }
 } catch {
     if (-not $Silent) {
