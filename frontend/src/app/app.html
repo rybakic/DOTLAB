@@ -1,4 +1,4 @@
-<tui-root tuiTheme="dark">
+<tui-root tuiTheme="dark" (contextmenu)="$event.preventDefault()">
   <div class="shell">
     <aside class="menu">
       <div class="brand">
@@ -181,8 +181,8 @@
                 appearance="secondary"
                 size="m"
                 type="button"
-                [tuiDropdown]="palette"
-                tuiDropdownAuto
+                [attr.popovertarget]="'palette-' + field.key"
+                [style.--palette-anchor]="'--palette-' + field.key"
                 class="flex-1"
               >
                 <span class="color-swatch" aria-hidden="true">
@@ -191,12 +191,18 @@
                 {{ field.label }}
                 <!--<span class="color-code">{{ settings()[field.key].toUpperCase() }}</span>-->
               </button>
-              <ng-template #palette>
+              <div
+                popover
+                class="palette-popover"
+                [id]="'palette-' + field.key"
+                [class.palette-popover-right]="field.key === 'outlineColor'"
+                [style.--palette-anchor]="'--palette-' + field.key"
+              >
                 <app-color-picker
                   [color]="settings()[field.key]"
                   (colorChange)="set(field.key, $event)"
                 />
-              </ng-template>
+              </div>
               }
             </div>
           </section>

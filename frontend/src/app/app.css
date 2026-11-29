@@ -1,3 +1,36 @@
+button[popovertarget] {
+  anchor-name: var(--palette-anchor);
+}
+
+.palette-popover {
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+}
+
+@supports (top: anchor(center)) {
+  .palette-popover {
+    position: fixed;
+    position-anchor: var(--palette-anchor);
+    inset: auto;
+    top: calc(anchor(bottom) + 0.5rem);
+    left: anchor(left);
+    margin: 0;
+    position-try-fallbacks: flip-block;
+  }
+
+  .palette-popover-right {
+    position: fixed;
+    position-anchor: var(--palette-anchor);
+    inset: auto;
+    top: calc(anchor(bottom) + 0.5rem);
+    right: anchor(right);
+    margin: 0;
+    position-try-fallbacks: flip-block;
+  }
+}
+
 :host {
   display: block;
 }

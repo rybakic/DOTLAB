@@ -3,7 +3,6 @@ import { FormsModule, type NgModel } from '@angular/forms';
 import {
   TuiButton,
   TuiDataList,
-  TuiDropdown,
   TuiInput,
   TuiNotification,
   TuiRoot,
@@ -70,7 +69,6 @@ const defaults: Settings = {
     TuiInputNumber,
     TuiNotification,
     TuiChevron,
-    TuiDropdown,
     ColorPicker,
     TuiSelect,
     TuiSwitch,
