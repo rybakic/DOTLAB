@@ -1,0 +1,33 @@
+<div class="picker">
+  <button
+    type="button"
+    class="panel"
+    aria-label="Насыщенность и яркость. Стрелки влево и вправо меняют насыщенность, вверх и вниз — яркость."
+    [style.background]="panelBackground"
+    (pointerdown)="startPanel($event)"
+    (pointermove)="movePanel($event)"
+    (keydown)="movePanelWithKey($event)"
+  >
+    <span class="panel-cursor" [style.left.%]="s * 100" [style.top.%]="(1 - v) * 100"></span>
+  </button>
+
+  <input #hue type="range" class="hue" min="0" max="360" step="any" aria-label="Оттенок"
+    [value]="h" (input)="changeHue(hue.value)" />
+  <input #alpha type="range" class="alpha" min="0" max="255" aria-label="Непрозрачность"
+    [style.--picker-rgb]="rgbOpaque" [value]="a * 255" (input)="changeAlpha(alpha.value)" />
+
+  <tui-textfield [tuiTextfieldCleaner]="false" iconEnd="@tui.hash" tuiTextfieldSize="s">
+    <input
+      tuiInput
+      type="text"
+      aria-label="HEX-код цвета"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="RRGGBB или RRGGBBAA"
+      maxlength="9"
+      [ngModel]="hexInput"
+      (ngModelChange)="onHexInputChange($event)"
+      (blur)="restoreHex()"
+    />
+  </tui-textfield>
+</div>

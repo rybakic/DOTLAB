@@ -14,6 +14,8 @@
           [attr.aria-current]="tab() === 'appearance' ? 'page' : null"
           (click)="tab.set('appearance')"
         >
+          <tui-icon icon="@tui.crosshair" />
+          <div class="indicator"></div>
           Прицел
         </button>
         <button
@@ -24,6 +26,8 @@
           [attr.aria-current]="tab() === 'window' ? 'page' : null"
           (click)="tab.set('window')"
         >
+          <tui-icon icon="@tui.app-window" />
+          <div class="indicator"></div>
           Окно игры
         </button>
         <button
@@ -34,6 +38,8 @@
           [attr.aria-current]="tab() === 'binds' ? 'page' : null"
           (click)="tab.set('binds')"
         >
+          <tui-icon icon="@tui.keyboard" />
+          <div class="indicator"></div>
           Бинды
         </button>
       </nav>
@@ -46,6 +52,8 @@
           ><input
             type="checkbox"
             tuiSwitch
+            size="m"
+            [showIcons]="true"
             [disabled]="!state()"
             [ngModel]="settings().enabled"
             (ngModelChange)="set('enabled', $event)"
@@ -108,7 +116,7 @@
         <div class="columns">
           <section class="rounded-xl p-4 bg-[#191B22]">
             <h2>Форма и цвет</h2>
-            <div class="choices" role="group" aria-label="Форма прицела">
+            <div class="choices flex gap-4 justify-between" role="group" aria-label="Форма прицела">
               <button
                 type="button"
                 tuiButton
@@ -116,8 +124,10 @@
                 [appearance]="settings().kind === 'cross' ? 'primary' : 'secondary'"
                 [attr.aria-pressed]="settings().kind === 'cross'"
                 (click)="set('kind', 'cross')"
+                class="flex-1"
               >
-                Крест
+                <tui-icon icon="@tui.plus" />
+                Перекрестие
               </button>
               <button
                 type="button"
@@ -126,24 +136,17 @@
                 [appearance]="settings().kind === 'dot' ? 'primary' : 'secondary'"
                 [attr.aria-pressed]="settings().kind === 'dot'"
                 (click)="set('kind', 'dot')"
+                class="flex-1"
               >
+                <tui-icon icon="@tui.dot" />
                 Точка
               </button>
             </div>
-            <tui-textfield class="color-field" tuiTextfieldSize="m">
-              <label tuiLabel for="crosshair-color">Цвет</label>
-              <input
-                id="crosshair-color"
-                tuiInputColor
-                format="hex"
-                [ngModel]="settings().color"
-                (ngModelChange)="setColor($event)"
-              />
-            </tui-textfield>
             <label class="check"
               ><input
                 type="checkbox"
-                tuiCheckbox
+                tuiSwitch
+                size="s"
                 [ngModel]="settings().outline"
                 (ngModelChange)="set('outline', $event)"
               />
@@ -152,7 +155,8 @@
             <label class="check"
               ><input
                 type="checkbox"
-                tuiCheckbox
+                tuiSwitch
+                size="s"
                 [disabled]="settings().kind !== 'cross'"
                 [ngModel]="settings().tShape"
                 (ngModelChange)="set('tShape', $event)"
@@ -162,16 +166,42 @@
             <label class="check"
               ><input
                 type="checkbox"
-                tuiCheckbox
+                tuiSwitch
+                size="s"
                 [disabled]="settings().kind !== 'cross'"
                 [ngModel]="settings().dot"
                 (ngModelChange)="set('dot', $event)"
               />
               Точка в центре</label
             >
+            <div class="color-fields flex">
+              @for (field of colorFields; track field.key) {
+              <button
+                tuiButton
+                appearance="secondary"
+                size="m"
+                type="button"
+                [tuiDropdown]="palette"
+                tuiDropdownAuto
+                class="flex-1"
+              >
+                <span class="color-swatch" aria-hidden="true">
+                  <span [style.background]="settings()[field.key]"></span>
+                </span>
+                {{ field.label }}
+                <!--<span class="color-code">{{ settings()[field.key].toUpperCase() }}</span>-->
+              </button>
+              <ng-template #palette>
+                <app-color-picker
+                  [color]="settings()[field.key]"
+                  (colorChange)="set(field.key, $event)"
+                />
+              </ng-template>
+              }
+            </div>
           </section>
           <section class="rounded-xl p-4 bg-[#191B22]">
-            <h2>Размеры</h2>
+            <h2>Геометрия</h2>
             @for (control of numberFields; track control.key) { @if (visible(control.key)) {
             <tui-textfield
               class="dimension-field"
@@ -197,7 +227,8 @@
             <label class="check">
               <input
                 type="checkbox"
-                tuiCheckbox
+                tuiSwitch
+                size="s"
                 [ngModel]="settings().hideOnRightClick"
                 (ngModelChange)="set('hideOnRightClick', $event)"
               />

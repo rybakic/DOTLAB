@@ -2,14 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { FormsModule, type NgModel } from '@angular/forms';
 import {
   TuiButton,
-  TuiCheckbox,
   TuiDataList,
+  TuiDropdown,
   TuiInput,
   TuiNotification,
   TuiRoot,
   TuiTextfield,
+  TuiIcon,
 } from '@taiga-ui/core';
-import { TuiChevron, TuiInputColor, TuiInputNumber, TuiSelect, TuiSwitch } from '@taiga-ui/kit';
+import { TuiChevron, TuiInputNumber, TuiSelect, TuiSwitch } from '@taiga-ui/kit';
+import { ColorPicker } from './color-picker/color-picker';
 import { EngineBridge, type ChatBind, type EngineState, type NativeSettings } from './engine';
 
 type Tab = 'appearance' | 'window' | 'binds';
@@ -20,6 +22,7 @@ type Settings = {
   gap: number;
   size: number;
   outline: boolean;
+  outlineColor: string;
   outlineWidth: number;
   tShape: boolean;
   dot: boolean;
@@ -46,6 +49,7 @@ const defaults: Settings = {
   gap: 4,
   size: 12,
   outline: true,
+  outlineColor: '#000000',
   outlineWidth: 2,
   tShape: false,
   dot: false,
@@ -60,17 +64,18 @@ const defaults: Settings = {
   imports: [
     FormsModule,
     TuiButton,
-    TuiCheckbox,
     TuiDataList,
     TuiRoot,
     TuiInput,
     TuiInputNumber,
     TuiNotification,
     TuiChevron,
-    TuiInputColor,
+    TuiDropdown,
+    ColorPicker,
     TuiSelect,
     TuiSwitch,
     TuiTextfield,
+    TuiIcon,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
@@ -85,7 +90,6 @@ export class App {
   protected readonly wholeScreen = 'screen';
   protected readonly windowName = (id: string): string =>
     this.state()?.windows.find((item) => item.id === id)?.name ?? 'Весь экран';
-  private alpha = 255;
 
   constructor() {
     if (this.engine.available) void this.refresh();
@@ -122,6 +126,11 @@ export class App {
     { key: 'outlineWidth', label: 'Толщина обводки', min: 0, max: 8, step: 0.1 },
   ];
 
+  protected readonly colorFields = [
+    { key: 'color', label: 'Прицел' },
+    { key: 'outlineColor', label: 'Обводка' },
+  ] as const;
+
   protected changeNumber(field: NumberField, value: number | null): void {
     if (value === null || !Number.isFinite(value) || value < field.min || value > field.max) return;
     if (value !== this.settings()[field.key]) this.set(field.key, value);
@@ -150,7 +159,7 @@ export class App {
     const settings = this.settings();
     const face = { id: 'face', color: settings.color, border: 0 };
     return settings.outline && settings.outlineWidth > 0
-      ? [{ id: 'outline', color: '#000000', border: settings.outlineWidth }, face]
+      ? [{ id: 'outline', color: settings.outlineColor, border: settings.outlineWidth }, face]
       : [face];
   });
 
@@ -165,6 +174,7 @@ export class App {
       gap: 'gap',
       size: 'size',
       outline: 'outline',
+      outlineColor: 'outline_color',
       outlineWidth: 'outline_width',
       tShape: 't_shape',
       dot: 'center_dot',
@@ -178,10 +188,8 @@ export class App {
         ? settings.kind === 'cross'
           ? 'Cross'
           : 'Dot'
-        : key === 'color'
-          ? [1, 3, 5]
-              .map((i) => Number.parseInt(settings.color.slice(i, i + 2), 16))
-              .concat(this.alpha)
+        : key === 'color' || key === 'outlineColor'
+          ? this.colorBytes(key === 'color' ? settings.color : settings.outlineColor)
           : value;
     void this.engine
       .request({ action: 'settings', patch: { [mapping[key]]: nativeValue } })
@@ -196,19 +204,14 @@ export class App {
     try {
       const state = await this.engine.request({ action: 'state' });
       const s = state.settings;
-      this.alpha = s.color[3];
       this.settings.set({
         kind: s.kind === 'Cross' ? 'cross' : 'dot',
-        color:
-          '#' +
-          s.color
-            .slice(0, 3)
-            .map((value) => value.toString(16).padStart(2, '0'))
-            .join(''),
+        color: this.colorHex(s.color),
         width: s.line_width,
         gap: s.gap,
         size: s.size,
         outline: s.outline,
+        outlineColor: this.colorHex(s.outline_color),
         outlineWidth: s.outline_width,
         tShape: s.t_shape,
         dot: s.center_dot,
@@ -224,10 +227,18 @@ export class App {
     }
   }
 
-  protected setColor(value: string | null): void {
-    if (value && /^#[\da-f]{6}$/i.test(value)) {
-      this.set('color', value);
-    }
+  private colorHex(color: NativeSettings['color']): string {
+    return (
+      '#' +
+      color
+        .slice(0, color[3] === 255 ? 3 : 4)
+        .map((value) => value.toString(16).padStart(2, '0'))
+        .join('')
+    );
+  }
+
+  private colorBytes(hex: string): number[] {
+    return [1, 3, 5, 7].map((i) => Number.parseInt(hex.slice(i, i + 2) || 'ff', 16));
   }
 
   protected readonly capturingChatKey = signal(false);

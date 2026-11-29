@@ -118,6 +118,7 @@ fn apply(app: &mut App, command: Command) -> Result<Value, String> {
                         | "gap"
                         | "line_width"
                         | "outline"
+                        | "outline_color"
                         | "outline_width"
                         | "enabled"
                         | "hide_on_right_click"

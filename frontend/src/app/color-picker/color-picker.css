@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  background: #101116;
+  border-radius: 0.75rem;
+}
+
+.picker {
+  display: grid;
+  gap: 0.75rem;
+  inline-size: 13rem;
+  padding: 0.75rem;
+}
+
+.panel {
+  position: relative;
+  aspect-ratio: 1;
+  inline-size: 100%;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.panel-cursor {
+  position: absolute;
+  inline-size: 1rem;
+  block-size: 1rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0009;
+  pointer-events: none;
+}
+
+input[type='range'] {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.75rem;
+  margin: 0.25rem 0;
+  border: 0;
+  border-radius: 1rem;
+  cursor: ew-resize;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 0.5rem;
+  block-size: 1.25rem;
+  border-radius: 0.25rem;
+  background: white;
+  box-shadow: 0 0 0 1px #0007;
+}
+
+.panel:focus-visible,
+input[type='range']:focus-visible {
+  outline: 2px solid #8270f5;
+  outline-offset: 2px;
+}
+
+.hue {
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.alpha {
+  background:
+    linear-gradient(to right, transparent, var(--picker-rgb)),
+    repeating-conic-gradient(#8a8a8a 0% 25%, #4c4c4c 0% 50%) 0 / 0.75rem 0.75rem;
+}

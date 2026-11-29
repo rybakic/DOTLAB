@@ -41,6 +41,7 @@ struct Settings {
     gap: f32,
     line_width: f32,
     outline: bool,
+    outline_color: [u8; 4],
     outline_width: f32,
     enabled: bool,
     process: Option<String>,
@@ -62,6 +63,7 @@ impl Default for Settings {
             gap: 4.0,
             line_width: 2.0,
             outline: true,
+            outline_color: [0, 0, 0, 255],
             outline_width: 2.0,
             enabled: true,
             process: None,
@@ -424,6 +426,19 @@ fn process_name(pid: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn outline_pixels_use_the_saved_color_and_opacity() {
+        let settings = Settings {
+            kind: CrosshairKind::Dot,
+            outline_color: [255, 0, 0, 128],
+            ..Settings::default()
+        };
+        let (side, pixels) = overlay::rasterize(&settings, 1.0);
+        let center = side / 2;
+        let border = ((center * side + center + 3) * 4) as usize;
+        assert_eq!(&pixels[border..border + 4], &[0, 0, 128, 128]);
+    }
 
     #[test]
     fn zero_width_outline_matches_disabled_outline() {

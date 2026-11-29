@@ -51,6 +51,7 @@ pub(crate) fn rasterize(settings: &Settings, scale: f32) -> (i32, Vec<u8>) {
     let side = 2 * radius + 1;
     let mut pixels = Vec::with_capacity((side * side * 4) as usize);
     let [red, green, blue, alpha] = settings.color;
+    let [outline_red, outline_green, outline_blue, outline_alpha] = settings.outline_color;
     let (sin, cos) = settings.rotation_degrees.to_radians().sin_cos();
     for y in -radius..=radius {
         for x in -radius..=radius {
@@ -78,15 +79,15 @@ pub(crate) fn rasterize(settings: &Settings, scale: f32) -> (i32, Vec<u8>) {
             let coverage = |r: f32| ((r - distance) * scale + 0.5).clamp(0.0, 1.0);
             let foreground = coverage(0.0) * f32::from(alpha) / 255.0;
             let border = if outline > 0.0 {
-                coverage(outline)
+                coverage(outline) * f32::from(outline_alpha) / 255.0 * (1.0 - foreground)
             } else {
                 0.0
             };
             pixels.extend([
-                (f32::from(blue) * foreground).round() as u8,
-                (f32::from(green) * foreground).round() as u8,
-                (f32::from(red) * foreground).round() as u8,
-                ((foreground + border * (1.0 - foreground)) * 255.0).round() as u8,
+                (f32::from(blue) * foreground + f32::from(outline_blue) * border).round() as u8,
+                (f32::from(green) * foreground + f32::from(outline_green) * border).round() as u8,
+                (f32::from(red) * foreground + f32::from(outline_red) * border).round() as u8,
+                ((foreground + border) * 255.0).round() as u8,
             ]);
         }
     }

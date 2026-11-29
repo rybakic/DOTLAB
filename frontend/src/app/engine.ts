@@ -7,6 +7,7 @@ export type NativeSettings = {
   gap: number;
   line_width: number;
   outline: boolean;
+  outline_color: [number, number, number, number];
   outline_width: number;
   enabled: boolean;
   hide_on_right_click: boolean;

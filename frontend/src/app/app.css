@@ -13,9 +13,25 @@ fieldset {
   inline-size: min(24rem, 100%);
 }
 
-.color-field {
-  max-inline-size: 16rem;
-  margin-block-end: 0.75rem;
+.color-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+.color-swatch {
+  display: grid;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  background: repeating-conic-gradient(#8a8a8a 0% 25%, #4c4c4c 0% 50%) 0 / 0.625rem 0.625rem;
+}
+
+.color-code {
+  color: var(--tui-text-secondary);
+  font-family: ui-monospace, monospace;
 }
 
 .shell {
@@ -48,8 +64,23 @@ nav button {
   width: 100%;
   justify-content: start;
 }
-nav button[aria-current='page'] {
-  box-shadow: inset 3px 0 #8270f5;
+
+.indicator {
+  opacity: 0;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  content: '';
+  width: 3px;
+  height: 25px;
+  background: var(--tui-background-accent-1);
+  border-radius: 9999rem;
+  transition: 0.2s ease;
+}
+
+nav button[aria-current='page'] .indicator {
+  opacity: 1;
 }
 
 main {
@@ -151,13 +182,14 @@ main > p {
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 2rem;
 }
 .choices {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  margin-block-end: 0.5rem;
 }
 .check {
   display: flex;
