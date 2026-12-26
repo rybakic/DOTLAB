@@ -37,6 +37,49 @@ impl Overlay {
         }
     }
 
+    pub fn draw_indicator(&mut self, enabled: bool, bounds: Option<RECT>) -> Result<()> {
+        unsafe {
+            let monitor = MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTOPRIMARY);
+            let mut info = MONITORINFO {
+                cbSize: size_of::<MONITORINFO>() as u32,
+                ..Default::default()
+            };
+            GetMonitorInfoW(monitor, &mut info).ok()?;
+            let area = bounds.unwrap_or(info.rcMonitor);
+            // Indicator size in pixels and position as percentages of the window or monitor.
+            const INDICATOR_SIZE: i32 = 12;
+            const INDICATOR_X: i32 = 100;
+            const INDICATOR_Y: i32 = 100;
+            let side = INDICATOR_SIZE.clamp(6, 100);
+            let mut pixels = vec![0u8; (side * side * 4) as usize];
+            for y in 0..side {
+                for x in 0..side {
+                    if (x * 2 + 1 - side).pow(2) + (y * 2 + 1 - side).pow(2) <= (side - 2).pow(2) {
+                        let i = ((y * side + x) * 4) as usize;
+                        pixels[i..i + 4].copy_from_slice(if enabled {
+                            &[0, 220, 0, 255]
+                        } else {
+                            &[0, 0, 230, 255]
+                        });
+                    }
+                }
+            }
+            self.present(
+                side,
+                &pixels,
+                POINT {
+                    x: area.left
+                        + side / 2
+                        + ((area.right - area.left - side).max(0) * INDICATOR_X.clamp(0, 100)
+                            / 100),
+                    y: area.top
+                        + side / 2
+                        + ((area.bottom - area.top - side).max(0) * INDICATOR_Y.clamp(0, 100)
+                            / 100),
+                },
+            )
+        }
+    }
     pub fn draw(&mut self, settings: &Settings, scale: f32, center: Option<POINT>) -> Result<()> {
         let center = match center {
             Some(center) => center,

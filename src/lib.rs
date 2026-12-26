@@ -1,4 +1,5 @@
 mod chat;
+mod clicker;
 mod overlay;
 mod web_engine;
 
@@ -51,6 +52,7 @@ struct Settings {
     t_shape: bool,
     center_dot: bool,
     center_dot_size: f32,
+    clicker_key: u16,
     rotation_degrees: f32,
 }
 
@@ -73,6 +75,7 @@ impl Default for Settings {
             t_shape: false,
             center_dot: false,
             center_dot_size: 2.0,
+            clicker_key: 0x76,
             rotation_degrees: 0.0,
         }
     }
@@ -87,9 +90,12 @@ fn parse_settings(data: &str) -> serde_json::Result<Settings> {
     if let Some(object) = value.as_object_mut() {
         if !object.contains_key("chat_binds") {
             if let Some(key) = object.get("chat_key").and_then(serde_json::Value::as_u64) {
-                object.insert("chat_binds".into(), serde_json::json!([
-                    { "key": key, "message": "Я курьер, не стреляйте" }
-                ]));
+                object.insert(
+                    "chat_binds".into(),
+                    serde_json::json!([
+                        { "key": key, "message": "Я курьер, не стреляйте" }
+                    ]),
+                );
             }
         }
         if !object.contains_key("center_dot_size") {
@@ -120,6 +126,8 @@ struct App {
     status: String,
     overlay: Option<overlay::Overlay>,
     chat: chat::Chat,
+    clicker: clicker::Clicker,
+    indicator: Option<overlay::Overlay>,
 }
 
 impl App {
@@ -215,7 +223,22 @@ impl eframe::App for App {
         let foreground = unsafe { GetAncestor(GetForegroundWindow(), GA_ROOT) };
         self.restore_target(foreground);
         self.poll_engine(ctx);
-        self.chat.tick(&self.settings.chat_binds, self.target.as_ref());
+        if let Ok(mut target) = self.clicker.target.lock() {
+            *target = self
+                .target
+                .as_ref()
+                .map(|window| (window.hwnd.0 as isize, window.pid));
+        }
+        self.clicker.key.store(
+            self.settings.clicker_key,
+            std::sync::atomic::Ordering::Relaxed,
+        );
+        let enabled = self
+            .clicker
+            .enabled
+            .load(std::sync::atomic::Ordering::Relaxed);
+        self.chat
+            .tick(&self.settings.chat_binds, self.target.as_ref());
         if self.settings != previous_settings {
             self.pending_save = Some(Instant::now() + Duration::from_millis(250));
         }
@@ -246,6 +269,20 @@ impl eframe::App for App {
         } else {
             None
         };
+        if position.is_some() {
+            if self.indicator.is_none() {
+                self.indicator = overlay::Overlay::new().ok();
+            }
+            let bounds = self
+                .target
+                .as_ref()
+                .and_then(|target| client_bounds(target.hwnd));
+            if let Some(indicator) = &mut self.indicator {
+                let _ = indicator.draw_indicator(enabled, bounds);
+            }
+        } else {
+            self.indicator = None;
+        }
         if let Some(position) = position.filter(|_| effective_settings.enabled) {
             let result = (|| {
                 if self.overlay.is_none() {
@@ -280,7 +317,7 @@ impl eframe::App for App {
         if let Some(deadline) = self.pending_save {
             repaint_after = repaint_after.min(deadline.saturating_duration_since(now));
         }
-        ctx.request_repaint_after(repaint_after);
+        ctx.request_repaint_after(repaint_after.min(Duration::from_millis(66)));
     }
 }
 
@@ -328,6 +365,28 @@ fn window_info(hwnd: HWND) -> Option<ProcessInfo> {
     })
 }
 
+fn client_bounds(hwnd: HWND) -> Option<RECT> {
+    unsafe {
+        let mut rect = RECT::default();
+        if IsIconic(hwnd).as_bool()
+            || GetClientRect(hwnd, &mut rect).is_err()
+            || rect.right <= 0
+            || rect.bottom <= 0
+        {
+            return None;
+        }
+        let mut origin = POINT::default();
+        if !ClientToScreen(hwnd, &mut origin).as_bool() {
+            return None;
+        }
+        Some(RECT {
+            left: origin.x,
+            top: origin.y,
+            right: origin.x + rect.right,
+            bottom: origin.y + rect.bottom,
+        })
+    }
+}
 fn client_center(hwnd: HWND) -> Option<POINT> {
     unsafe {
         let mut rect = RECT::default();
@@ -392,6 +451,8 @@ pub fn run_engine() -> eframe::Result {
                 status: "Изменения применяются сразу".into(),
                 overlay: None,
                 chat: chat::Chat::default(),
+                clicker: clicker::Clicker::new(),
+                indicator: None,
             }))
         }),
     )
@@ -493,6 +554,7 @@ mod tests {
         settings.kind = CrosshairKind::Dot;
         settings.process = Some("stalzonew.exe".into());
         settings.window_title = Some("STALZONE".into());
+        settings.clicker_key = 0x78;
         write_settings(&path, &settings).unwrap();
         let saved: Settings = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
         std::fs::remove_file(&path).unwrap();

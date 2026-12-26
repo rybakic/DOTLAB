@@ -17,6 +17,7 @@ type Settings = {
   rotation: number;
   hideOnRightClick: boolean;
   enabled: boolean;
+
 };
 
 type NumberSetting = 'width' | 'gap' | 'size' | 'outlineWidth' | 'dotDiameter' | 'rotation';
@@ -44,6 +45,7 @@ const defaults: Settings = {
   rotation: 0,
   hideOnRightClick: false,
   enabled: true,
+
 };
 
 @Injectable({ providedIn: 'root' })
@@ -142,6 +144,7 @@ export class AppState {
       rotation: 'rotation_degrees',
       hideOnRightClick: 'hide_on_right_click',
       enabled: 'enabled',
+
     };
     const nativeValue =
       key === 'kind'
@@ -179,6 +182,7 @@ export class AppState {
         rotation: s.rotation_degrees,
         hideOnRightClick: s.hide_on_right_click,
         enabled: s.enabled,
+
       });
       this.state.set(state);
       this.error.set('');
@@ -199,6 +203,23 @@ export class AppState {
 
   private colorBytes(hex: string): number[] {
     return [1, 3, 5, 7].map((i) => Number.parseInt(hex.slice(i, i + 2) || 'ff', 16));
+  }
+
+  readonly capturingClickerKey = signal(false);
+  captureClickerKey(event: KeyboardEvent): void {
+    if (!this.capturingClickerKey() || event.repeat) return;
+    event.preventDefault();
+    if (event.code === 'Escape') { this.capturingClickerKey.set(false); return; }
+    let vk = this.chatVirtualKeys[event.code];
+    if (/^Key[A-Z]$/.test(event.code)) vk = event.code.charCodeAt(3);
+    if (/^Digit[0-9]$/.test(event.code)) vk = event.code.charCodeAt(5);
+    if (/^Numpad[0-9]$/.test(event.code)) vk = 96 + Number(event.code[6]);
+    if (/^F([1-9]|1[0-9]|2[0-4])$/.test(event.code)) vk = 111 + Number(event.code.slice(1));
+    if (!vk || vk === 88) return;
+    this.capturingClickerKey.set(false);
+    void this.engine.request({ action: 'settings', patch: { clicker_key: vk } })
+      .then((state) => { this.state.set(state); this.error.set(''); })
+      .catch((error: unknown) => this.error.set(String(error)));
   }
 
   readonly capturingChatKey = signal(false);

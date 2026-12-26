@@ -106,9 +106,9 @@ impl Engine {
 fn apply(app: &mut App, command: Command) -> Result<Value, String> {
     match command {
         Command::State => {}
-        Command::SaveSettings => app
-            .persist()
-            .map_err(|error| format!("Не удалось сохранить настройки перед обновлением: {error}"))?,
+        Command::SaveSettings => app.persist().map_err(|error| {
+            format!("Не удалось сохранить настройки перед обновлением: {error}")
+        })?,
         Command::Settings { patch } => {
             let mut value =
                 serde_json::to_value(&app.settings).map_err(|error| error.to_string())?;
@@ -130,6 +130,7 @@ fn apply(app: &mut App, command: Command) -> Result<Value, String> {
                         | "t_shape"
                         | "center_dot"
                         | "center_dot_size"
+                        | "clicker_key"
                         | "rotation_degrees"
                 ) {
                     return Err(format!("Неизвестная настройка: {key}"));
@@ -138,6 +139,9 @@ fn apply(app: &mut App, command: Command) -> Result<Value, String> {
             }
             let mut settings: Settings =
                 serde_json::from_value(value).map_err(|error| error.to_string())?;
+            if !(1..=254).contains(&settings.clicker_key) || settings.clicker_key == 0x58 {
+                return Err("Invalid autoclicker toggle key".into());
+            }
             settings.size = settings.size.clamp(1.0, 40.0);
             settings.gap = settings.gap.clamp(0.0, 30.0);
             settings.line_width = settings.line_width.clamp(1.0, 10.0);
@@ -156,6 +160,12 @@ fn apply(app: &mut App, command: Command) -> Result<Value, String> {
                 {
                     return Err("Введите сообщение до 200 символов в одну строку".into());
                 }
+            }
+            let key_changed = app.settings.clicker_key != settings.clicker_key;
+            if key_changed {
+                crate::write_settings(&app.settings_path, &settings)
+                    .map_err(|error| format!("Не удалось сохранить настройки: {error}"))?;
+                app.last_saved = settings.clone();
             }
             app.settings = settings;
         }

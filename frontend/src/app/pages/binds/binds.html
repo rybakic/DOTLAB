@@ -1,4 +1,14 @@
 @if (vm.engine.available) {
+  <div class="bind-editor">
+    <p>Клавиша включения автокликера (нажимает X)</p>
+    <button tuiButton size="s" appearance="secondary" type="button"
+      (click)="vm.capturingClickerKey.set(true)"
+      (keydown)="vm.captureClickerKey($event)"
+      (blur)="vm.capturingClickerKey.set(false)">
+      {{ vm.capturingClickerKey() ? 'Нажмите клавишу' : vm.chatKeyName(256 + (vm.state()?.settings?.clicker_key ?? 118)) }}
+    </button>
+  </div>
+}@if (vm.engine.available) {
   <p class="muted">Бинды отправляют сообщение через Enter в активном выбранном окне игры.</p>
   <div class="bind-editor">
     <tui-textfield tuiTextfieldSize="m">

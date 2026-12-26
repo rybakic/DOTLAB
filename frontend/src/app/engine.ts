@@ -16,6 +16,7 @@ export type NativeSettings = {
   center_dot: boolean;
   center_dot_size: number;
   rotation_degrees: number;
+  clicker_key: number;
   window_title: string | null;
 };
 
