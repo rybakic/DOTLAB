@@ -1,6 +1,6 @@
 @if (vm.engine.available) {
   <div class="bind-editor">
-    <p>Клавиша включения автокликера (нажимает X)</p>
+    <p>Клавиша включения автокликера (удерживайте F для нажатий X)</p>
     <button tuiButton size="s" appearance="secondary" type="button"
       (click)="vm.capturingClickerKey.set(true)"
       (keydown)="vm.captureClickerKey($event)"

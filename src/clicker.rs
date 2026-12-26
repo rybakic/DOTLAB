@@ -3,7 +3,7 @@ use std::{
         atomic::{AtomicBool, AtomicU16, Ordering},
         Arc, Mutex,
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
@@ -34,6 +34,8 @@ impl Clicker {
         std::thread::spawn(move || {
             let mut held = false;
             let mut previous_key = toggle_key.load(Ordering::Relaxed);
+            let mut f_was_held = false;
+            let mut release_deadline: Option<Instant> = None;
             while !quit.load(Ordering::Relaxed) {
                 let current_key = toggle_key.load(Ordering::Relaxed);
                 if current_key != previous_key {
@@ -53,7 +55,24 @@ impl Clicker {
                     active.fetch_xor(true, Ordering::Relaxed);
                 }
                 held = down;
-                if focused && active.load(Ordering::Relaxed) {
+                let f_held = unsafe { GetAsyncKeyState(0x46) < 0 };
+                let mode_enabled = active.load(Ordering::Relaxed);
+                if !focused || !mode_enabled {
+                    release_deadline = None;
+                    f_was_held = false;
+                } else {
+                    if f_held {
+                        release_deadline = None;
+                    } else if f_was_held {
+                        release_deadline = Some(Instant::now() + Duration::from_millis(100));
+                    }
+                    f_was_held = f_held;
+                }
+                let running = focused
+                    && mode_enabled
+                    && (f_held
+                        || release_deadline.is_some_and(|deadline| Instant::now() < deadline));
+                if running {
                     let inputs = [false, true].map(|up| INPUT {
                         r#type: INPUT_KEYBOARD,
                         Anonymous: INPUT_0 {
