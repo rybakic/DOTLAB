@@ -1,11 +1,22 @@
 @if (vm.engine.available) {
   <div class="bind-editor">
-    <p>Клавиша включения автокликера (удерживайте F для нажатий X)</p>
+    <p>Клавиша включения автокликера</p>
     <button tuiButton size="s" appearance="secondary" type="button"
       (click)="vm.capturingClickerKey.set(true)"
       (keydown)="vm.captureClickerKey($event)"
+      (pointerdown)="vm.captureClickerMouse($event)"
+      (auxclick)="$event.preventDefault()"
       (blur)="vm.capturingClickerKey.set(false)">
-      {{ vm.capturingClickerKey() ? 'Нажмите клавишу' : vm.chatKeyName(256 + (vm.state()?.settings?.clicker_key ?? 118)) }}
+      {{ vm.capturingClickerKey() ? 'Нажмите клавишу или боковую кнопку мыши' : vm.chatKeyName(256 + (vm.state()?.settings?.clicker_key ?? 118)) }}
+    </button>
+    <p>Кнопка удержания для нажатий X</p>
+    <button tuiButton size="s" appearance="secondary" type="button"
+      (click)="vm.capturingClickerTrigger.set(true)"
+      (keydown)="vm.captureClickerKey($event)"
+      (pointerdown)="vm.captureClickerMouse($event)"
+      (auxclick)="$event.preventDefault()"
+      (blur)="vm.capturingClickerTrigger.set(false)">
+      {{ vm.capturingClickerTrigger() ? 'Нажмите клавишу или кнопку мыши' : vm.chatKeyName(256 + (vm.state()?.settings?.clicker_trigger ?? 70)) }}
     </button>
   </div>
 }@if (vm.engine.available) {

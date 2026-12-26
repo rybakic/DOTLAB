@@ -1,4 +1,5 @@
 use std::{
+    collections::VecDeque,
     sync::{
         atomic::{AtomicBool, AtomicU16, Ordering},
         Arc, Mutex,
@@ -19,6 +20,7 @@ use windows::Win32::{
 pub struct Clicker {
     pub enabled: Arc<AtomicBool>,
     pub key: Arc<AtomicU16>,
+    pub trigger: Arc<AtomicU16>,
     pub target: Arc<Mutex<Option<(isize, u32)>>>,
     stop: Arc<AtomicBool>,
 }
@@ -27,6 +29,8 @@ impl Clicker {
         let enabled = Arc::new(AtomicBool::new(false));
         let key = Arc::new(AtomicU16::new(0x76));
         let toggle_key = key.clone();
+        let trigger = Arc::new(AtomicU16::new(0x46));
+        let trigger_key = trigger.clone();
         let target = Arc::new(Mutex::new(None::<(isize, u32)>));
         let selected = target.clone();
         let stop = Arc::new(AtomicBool::new(false));
@@ -35,7 +39,9 @@ impl Clicker {
             let mut held = false;
             let mut previous_key = toggle_key.load(Ordering::Relaxed);
             let mut f_was_held = false;
-            let mut release_deadline: Option<Instant> = None;
+            let mut previous_trigger = trigger_key.load(Ordering::Relaxed);
+            let mut trigger_armed = true;
+            let mut pending: VecDeque<Instant> = VecDeque::new();
             while !quit.load(Ordering::Relaxed) {
                 let current_key = toggle_key.load(Ordering::Relaxed);
                 if current_key != previous_key {
@@ -55,24 +61,35 @@ impl Clicker {
                     active.fetch_xor(true, Ordering::Relaxed);
                 }
                 held = down;
-                let f_held = unsafe { GetAsyncKeyState(0x46) < 0 };
+                let current_trigger = trigger_key.load(Ordering::Relaxed);
+                if current_trigger != previous_trigger {
+                    previous_trigger = current_trigger;
+                    trigger_armed = false;
+                    f_was_held = false;
+                    pending.clear();
+                }
+                let trigger_down = unsafe { GetAsyncKeyState(i32::from(current_trigger)) < 0 };
+                if !trigger_down {
+                    trigger_armed = true;
+                }
+                let f_held = trigger_down && trigger_armed;
                 let mode_enabled = active.load(Ordering::Relaxed);
                 if !focused || !mode_enabled {
-                    release_deadline = None;
+                    pending.clear();
                     f_was_held = false;
                 } else {
-                    if f_held {
-                        release_deadline = None;
-                    } else if f_was_held {
-                        release_deadline = Some(Instant::now() + Duration::from_millis(100));
+                    if !f_held && f_was_held {
+                        pending.push_back(Instant::now() + Duration::from_millis(100));
                     }
                     f_was_held = f_held;
                 }
-                let running = focused
-                    && mode_enabled
-                    && (f_held
-                        || release_deadline.is_some_and(|deadline| Instant::now() < deadline));
-                if running {
+                let due = pending
+                    .front()
+                    .is_some_and(|deadline| Instant::now() >= *deadline);
+                if focused && mode_enabled && (f_held || due) {
+                    if due {
+                        pending.pop_front();
+                    }
                     let inputs = [false, true].map(|up| INPUT {
                         r#type: INPUT_KEYBOARD,
                         Anonymous: INPUT_0 {
@@ -87,8 +104,10 @@ impl Clicker {
                             },
                         },
                     });
-                    unsafe {
-                        SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+                    for _ in 0..(u8::from(f_held) + u8::from(due)) {
+                        unsafe {
+                            SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+                        }
                     }
                 }
                 std::thread::sleep(Duration::from_millis(1));
@@ -97,6 +116,7 @@ impl Clicker {
         Self {
             enabled,
             key,
+            trigger,
             target,
             stop,
         }

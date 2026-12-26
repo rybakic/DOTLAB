@@ -53,6 +53,7 @@ struct Settings {
     center_dot: bool,
     center_dot_size: f32,
     clicker_key: u16,
+    clicker_trigger: u16,
     rotation_degrees: f32,
 }
 
@@ -76,6 +77,7 @@ impl Default for Settings {
             center_dot: false,
             center_dot_size: 2.0,
             clicker_key: 0x76,
+            clicker_trigger: 0x46,
             rotation_degrees: 0.0,
         }
     }
@@ -231,6 +233,10 @@ impl eframe::App for App {
         }
         self.clicker.key.store(
             self.settings.clicker_key,
+            std::sync::atomic::Ordering::Relaxed,
+        );
+        self.clicker.trigger.store(
+            self.settings.clicker_trigger,
             std::sync::atomic::Ordering::Relaxed,
         );
         let enabled = self
@@ -540,6 +546,7 @@ mod tests {
         assert_eq!(settings.process.as_deref(), Some("stalzonew.exe"));
         assert!(!settings.enabled);
         assert!(!settings.hide_on_right_click);
+        assert_eq!(settings.clicker_trigger, 0x46);
     }
 
     #[test]
@@ -555,6 +562,7 @@ mod tests {
         settings.process = Some("stalzonew.exe".into());
         settings.window_title = Some("STALZONE".into());
         settings.clicker_key = 0x78;
+        settings.clicker_trigger = 0x05;
         write_settings(&path, &settings).unwrap();
         let saved: Settings = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
         std::fs::remove_file(&path).unwrap();

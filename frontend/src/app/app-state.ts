@@ -206,18 +206,36 @@ export class AppState {
   }
 
   readonly capturingClickerKey = signal(false);
+  readonly capturingClickerTrigger = signal(false);
   captureClickerKey(event: KeyboardEvent): void {
-    if (!this.capturingClickerKey() || event.repeat) return;
+    if ((!this.capturingClickerKey() && !this.capturingClickerTrigger()) || event.repeat) return;
     event.preventDefault();
-    if (event.code === 'Escape') { this.capturingClickerKey.set(false); return; }
+    if (event.code === 'Escape') { this.capturingClickerKey.set(false); this.capturingClickerTrigger.set(false); return; }
     let vk = this.chatVirtualKeys[event.code];
     if (/^Key[A-Z]$/.test(event.code)) vk = event.code.charCodeAt(3);
     if (/^Digit[0-9]$/.test(event.code)) vk = event.code.charCodeAt(5);
     if (/^Numpad[0-9]$/.test(event.code)) vk = 96 + Number(event.code[6]);
     if (/^F([1-9]|1[0-9]|2[0-4])$/.test(event.code)) vk = 111 + Number(event.code.slice(1));
-    if (!vk || vk === 88) return;
+    if (event.code.startsWith('Shift')) vk = 16;
+    if (event.code.startsWith('Control')) vk = 17;
+    if (event.code.startsWith('Alt')) vk = 18;
+    if (!vk) return;
+    if (vk === 88) { this.error.set('Клавиша X используется автокликером'); return; }
+    this.chooseClickerKey(vk);
+  }
+
+  captureClickerMouse(event: PointerEvent): void {
+    if ((!this.capturingClickerKey() && !this.capturingClickerTrigger()) || event.button < 0 || event.button > 4) return;
+    event.preventDefault();
+    this.chooseClickerKey([1, 4, 2, 5, 6][event.button]);
+  }
+
+  private chooseClickerKey(vk: number): void {
+    const isTrigger = this.capturingClickerTrigger();
     this.capturingClickerKey.set(false);
-    void this.engine.request({ action: 'settings', patch: { clicker_key: vk } })
+    this.capturingClickerTrigger.set(false);
+    const patch = isTrigger ? { clicker_trigger: vk } : { clicker_key: vk };
+    void this.engine.request({ action: 'settings', patch })
       .then((state) => { this.state.set(state); this.error.set(''); })
       .catch((error: unknown) => this.error.set(String(error)));
   }
@@ -231,6 +249,12 @@ export class AppState {
     if (!key) return 'Назначить клавишу';
     if (key <= 12) return `F${key}`;
     const vk = key - 256;
+    if (vk === 1) return 'Левая кнопка мыши';
+    if (vk === 2) return 'Правая кнопка мыши';
+    if (vk === 4) return 'Средняя кнопка мыши';
+    if (vk === 16) return 'Shift';
+    if (vk === 17) return 'Ctrl';
+    if (vk === 18) return 'Alt';
     if (vk === 5 || vk === 6) return `Мышь ${vk - 1}`;
     if (vk >= 112 && vk <= 135) return `F${vk - 111}`;
     if (vk >= 96 && vk <= 105) return `Num ${vk - 96}`;
