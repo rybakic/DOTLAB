@@ -1,6 +1,5 @@
 mod chat;
 mod clicker;
-mod loot_detector;
 mod overlay;
 mod web_engine;
 

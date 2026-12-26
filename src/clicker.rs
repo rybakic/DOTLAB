@@ -32,11 +32,10 @@ impl Clicker {
         let stop = Arc::new(AtomicBool::new(false));
         let (active, quit) = (enabled.clone(), stop.clone());
         std::thread::spawn(move || {
-            let detector = crate::loot_detector::LootDetector::new().ok();
             let mut held = false;
             let mut previous_key = toggle_key.load(Ordering::Relaxed);
             let mut f_was_held = false;
-            let mut pending: Option<(Instant, (isize, u32))> = None;
+            let mut release_deadline: Option<Instant> = None;
             while !quit.load(Ordering::Relaxed) {
                 let current_key = toggle_key.load(Ordering::Relaxed);
                 if current_key != previous_key {
@@ -58,45 +57,22 @@ impl Clicker {
                 held = down;
                 let f_held = unsafe { GetAsyncKeyState(0x46) < 0 };
                 let mode_enabled = active.load(Ordering::Relaxed);
-                let target = selected.lock().ok().and_then(|target| *target);
                 if !focused || !mode_enabled {
-                    pending = None;
-                } else if f_held && (!f_was_held || pending.is_some()) {
-                    pending =
-                        target.map(|target| (Instant::now() + Duration::from_secs(2), target));
+                    release_deadline = None;
+                    f_was_held = false;
+                } else {
+                    if f_held {
+                        release_deadline = None;
+                    } else if f_was_held {
+                        release_deadline = Some(Instant::now() + Duration::from_millis(100));
+                    }
+                    f_was_held = f_held;
                 }
-                f_was_held = f_held;
                 let running = focused
                     && mode_enabled
-                    && pending.is_some_and(|(deadline, expected)| {
-                        Instant::now() < deadline && Some(expected) == target
-                    });
-                if !running {
-                    pending = None;
-                }
-                let loot_visible = running
-                    && target.is_some_and(|(handle, _)| {
-                        detector
-                            .as_ref()
-                            .is_some_and(|detector| detector.is_loot(HWND(handle as *mut _)))
-                    });
-                let still_focused = target.is_some_and(|(handle, pid)| unsafe {
-                    let foreground = GetAncestor(GetForegroundWindow(), GA_ROOT);
-                    let mut actual_pid = 0;
-                    GetWindowThreadProcessId(foreground, Some(&mut actual_pid));
-                    foreground == HWND(handle as *mut _) && actual_pid == pid
-                });
-                let still_target = selected.lock().ok().and_then(|target| *target) == target;
-                let pending_valid = pending.is_some_and(|(deadline, expected)| {
-                    Instant::now() < deadline && Some(expected) == target
-                });
-                if loot_visible
-                    && still_focused
-                    && still_target
-                    && pending_valid
-                    && active.load(Ordering::Relaxed)
-                {
-                    pending = None;
+                    && (f_held
+                        || release_deadline.is_some_and(|deadline| Instant::now() < deadline));
+                if running {
                     let inputs = [false, true].map(|up| INPUT {
                         r#type: INPUT_KEYBOARD,
                         Anonymous: INPUT_0 {
@@ -111,63 +87,8 @@ impl Clicker {
                             },
                         },
                     });
-                    let burst_end = Instant::now() + Duration::from_millis(100);
-                    let verification = Arc::new(Mutex::new((true, Instant::now())));
-                    let verification_stop = Arc::new(AtomicBool::new(false));
-                    let worker_state = verification.clone();
-                    let worker_stop = verification_stop.clone();
-                    if let Some((handle, _)) = target {
-                        std::thread::spawn(move || {
-                            let detector = crate::loot_detector::LootDetector::new().ok();
-                            while !worker_stop.load(Ordering::Relaxed) {
-                                let started = Instant::now();
-                                let visible = detector.as_ref().is_some_and(|detector| {
-                                    detector.is_loot(HWND(handle as *mut _))
-                                });
-                                if let Ok(mut state) = worker_state.lock() {
-                                    *state = (visible, started);
-                                }
-                                std::thread::sleep(Duration::from_millis(1));
-                            }
-                        });
-                    }
-                    while Instant::now() < burst_end || unsafe { GetAsyncKeyState(0x46) < 0 } {
-                        let valid_focus = target.is_some_and(|(handle, pid)| unsafe {
-                            let foreground = GetAncestor(GetForegroundWindow(), GA_ROOT);
-                            let mut actual_pid = 0;
-                            GetWindowThreadProcessId(foreground, Some(&mut actual_pid));
-                            foreground == HWND(handle as *mut _) && actual_pid == pid
-                        });
-                        let toggle_down = unsafe {
-                            GetAsyncKeyState(i32::from(toggle_key.load(Ordering::Relaxed))) < 0
-                        };
-                        if toggle_down && !held {
-                            active.store(false, Ordering::Relaxed);
-                            held = true;
-                        } else if !toggle_down {
-                            held = false;
-                        }
-                        let same_target = selected.lock().ok().and_then(|target| *target) == target;
-                        let verified = verification.lock().ok().is_some_and(|state| {
-                            state.0 && state.1.elapsed() < Duration::from_millis(250)
-                        });
-                        if !verified
-                            || !valid_focus
-                            || !same_target
-                            || !active.load(Ordering::Relaxed)
-                            || quit.load(Ordering::Relaxed)
-                        {
-                            break;
-                        }
-                        unsafe {
-                            SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
-                        }
-                        std::thread::sleep(Duration::from_millis(1));
-                    }
-                    verification_stop.store(true, Ordering::Relaxed);
-                    if unsafe { GetAsyncKeyState(0x46) < 0 } && active.load(Ordering::Relaxed) {
-                        pending =
-                            target.map(|target| (Instant::now() + Duration::from_secs(2), target));
+                    unsafe {
+                        SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
                     }
                 }
                 std::thread::sleep(Duration::from_millis(1));
